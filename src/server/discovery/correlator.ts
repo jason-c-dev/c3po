@@ -215,11 +215,35 @@ export async function discoverInstances(
   const instances = Array.from(pathMap.values()).map((e) => e.instance);
   await Promise.all(instances.map(populateInstance));
 
+  // Step 4b: Mark orphaned instances — no real project content
+  // Note: mcpServers excluded — global MCP servers are inherited by all instances
+  for (const inst of instances) {
+    if (inst.instanceType === 'user-home') continue;
+    const hasArtifacts = inst.skills.length > 0 || inst.agents.length > 0 ||
+      inst.commands.length > 0;
+    const hasContent = hasArtifacts || inst.claudeMd || inst.memory ||
+      inst.sessions.length > 0 || inst.settings;
+    if (!hasContent) {
+      inst.isOrphaned = true;
+    }
+  }
+
   // Step 5: Detect nested projects (submodules, monorepo packages)
-  // Sort by path length DESCENDING so we find the nearest (most specific) parent
+  // Only mark as nested if:
+  //   1. The child is 2+ path segments deep inside the parent
+  //   2. The parent is a real project (has CLAUDE.md, skills, agents, or commands)
+  // This avoids treating ~/dev as a parent of everything inside it.
   const sortedPaths = instances
     .map((i) => i.projectPath)
     .sort((a, b) => b.length - a.length);
+
+  const realProjectPaths = new Set(
+    instances
+      .filter((i) =>
+        i.claudeMd || i.skills.length > 0 || i.agents.length > 0 || i.commands.length > 0,
+      )
+      .map((i) => i.projectPath),
+  );
 
   for (const inst of instances) {
     for (const candidate of sortedPaths) {
@@ -228,8 +252,12 @@ export async function discoverInstances(
         candidate.length < inst.projectPath.length &&
         inst.projectPath.startsWith(candidate + '/')
       ) {
-        inst.parentProject = candidate;
-        break; // first match in desc order = nearest parent
+        const relativePath = inst.projectPath.slice(candidate.length + 1);
+        const depth = relativePath.split('/').length;
+        if (depth >= 2 && realProjectPaths.has(candidate)) {
+          inst.parentProject = candidate;
+        }
+        break;
       }
     }
   }

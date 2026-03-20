@@ -16,6 +16,8 @@ export interface ClaudeInstance {
   activeSessions: ActiveSession[];
   /** If this project is nested inside another discovered project (submodule, monorepo package) */
   parentProject?: string;
+  /** True if the project has no .claude/ dir, no CLAUDE.md, no sessions, and no artifacts */
+  isOrphaned?: boolean;
 }
 
 export interface Skill {

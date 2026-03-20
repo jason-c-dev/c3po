@@ -250,43 +250,75 @@ export default function Sidebar() {
           )
         ) : (
           <ul className="space-y-1">
-            {instances.filter((i: any) => i.instanceType !== 'user-home').map((instance) => (
-              <li key={instance.id}>
-                <button
-                  onClick={() => navigate(`/instance/${instance.id}`)}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                    isInstanceActive(instance.id)
-                      ? "bg-gray-800 text-white"
-                      : "text-gray-400 hover:bg-gray-800/60 hover:text-gray-200"
-                  }`}
-                  title={instance.projectPath}
-                >
-                  {/* Active indicator */}
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    {instance.activeSessions.length > 0 && (
-                      <>
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
-                      </>
-                    )}
-                    {instance.activeSessions.length === 0 && (
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-gray-600" />
-                    )}
-                  </span>
+            {(() => {
+              const projects = instances.filter((i: any) => i.instanceType !== 'user-home');
+              // Build parent→children map
+              const children = new Map<string, typeof projects>();
+              const topLevel: typeof projects = [];
+              for (const inst of projects) {
+                if ((inst as any).parentProject) {
+                  const parentPath = (inst as any).parentProject as string;
+                  if (!children.has(parentPath)) children.set(parentPath, []);
+                  children.get(parentPath)!.push(inst);
+                } else {
+                  topLevel.push(inst);
+                }
+              }
 
-                  {!collapsed && (
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate font-medium text-gray-200">
-                        {instance.name}
-                      </div>
-                      <div className="truncate text-xs text-gray-500">
-                        {truncatePath(instance.projectPath)}
-                      </div>
-                    </div>
-                  )}
-                </button>
-              </li>
-            ))}
+              function renderInstance(instance: typeof projects[0], nested = false) {
+                const kids = children.get(instance.projectPath) || [];
+                const orphaned = (instance as any).isOrphaned;
+                return (
+                  <li key={instance.id}>
+                    <button
+                      onClick={() => navigate(`/instance/${instance.id}`)}
+                      className={`flex w-full items-center gap-3 rounded-lg py-2 text-left text-sm transition-colors ${
+                        nested ? "pl-7 pr-3" : "px-3"
+                      } ${
+                        isInstanceActive(instance.id)
+                          ? "bg-gray-800 text-white"
+                          : orphaned
+                            ? "text-gray-600 hover:bg-gray-800/40 hover:text-gray-400"
+                            : "text-gray-400 hover:bg-gray-800/60 hover:text-gray-200"
+                      }`}
+                      title={orphaned ? `${instance.projectPath} (orphaned — no config or sessions)` : instance.projectPath}
+                    >
+                      <span className="relative flex h-2 w-2 shrink-0">
+                        {instance.activeSessions.length > 0 ? (
+                          <>
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
+                          </>
+                        ) : orphaned ? (
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500/50" />
+                        ) : (
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-gray-600" />
+                        )}
+                      </span>
+                      {!collapsed && (
+                        <div className="min-w-0 flex-1">
+                          <div className={`truncate font-medium ${orphaned ? "text-gray-600 italic" : nested ? "text-gray-400" : "text-gray-200"}`}>
+                            {nested ? "└ " : ""}{instance.name}
+                          </div>
+                          {!nested && (
+                            <div className="truncate text-xs text-gray-500">
+                              {truncatePath(instance.projectPath)}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </button>
+                    {kids.length > 0 && (
+                      <ul className="space-y-0.5">
+                        {kids.map((child) => renderInstance(child, true))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              }
+
+              return topLevel.map((inst) => renderInstance(inst));
+            })()}
           </ul>
         )}
       </nav>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { getInstance, updateInstanceSettings } from "../../api/client";
+import { getInstance, updateInstanceSettings, launchSession, focusSession, removeInstance } from "../../api/client";
 
 // ---------------------------------------------------------------------------
 // Types – ClaudeInstance shape from the full API
@@ -510,11 +510,57 @@ function McpServerCard({ server }: { server: McpServer }) {
 // Tab content components
 // ---------------------------------------------------------------------------
 
-function OverviewTab({ instance }: { instance: ClaudeInstance }) {
+function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefresh?: (silent?: boolean) => void }) {
   const hasGit = instance.projectPath && !instance.projectPath.startsWith("~");
+  const navigate = useNavigate();
+  const [launchState, setLaunchState] = useState<"idle" | "launching" | "success">("idle");
+
+  async function handleLaunch(resume: boolean) {
+    setLaunchState("launching");
+    try {
+      await launchSession(instance.id, resume);
+      setLaunchState("success");
+      // Poll silently for the new session to appear (Claude takes a moment to start)
+      if (onRefresh) {
+        const poll = setInterval(() => onRefresh(true), 3000);
+        setTimeout(() => clearInterval(poll), 30000);
+      }
+    } catch {
+      setLaunchState("idle");
+    }
+  }
 
   return (
     <div className="space-y-6">
+      {/* Orphaned notice */}
+      {(instance as any).isOrphaned && (
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 flex items-start gap-3">
+          <span className="text-amber-400 text-lg mt-0.5">?</span>
+          <div className="flex-1">
+            <p className="text-sm font-medium text-amber-300">Orphaned reference</p>
+            <p className="text-xs text-gray-400 mt-1">
+              It appears Claude was launched in this directory but it has no <code className="text-gray-300">.claude/</code> directory,
+              no <code className="text-gray-300">CLAUDE.md</code>, no sessions on disk, and no artifacts.
+              This is likely from a one-off session that was started and closed without any real work.
+            </p>
+            <button
+              onClick={async () => {
+                if (!confirm(`Remove orphaned reference for "${instance.name}"? This deletes the entry from ~/.claude/projects/ but does not touch your project files.`)) return;
+                try {
+                  await removeInstance(instance.id);
+                  navigate('/');
+                } catch (err) {
+                  alert(err instanceof Error ? err.message : 'Failed to remove');
+                }
+              }}
+              className="mt-3 rounded-lg border border-amber-500/30 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-500/10 transition-colors"
+            >
+              Remove orphaned reference
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Project info */}
       <div className="rounded-xl border border-gray-800 bg-gray-900 p-5 space-y-3">
         <h3 className="text-sm font-semibold text-gray-300">Project Info</h3>
@@ -579,19 +625,84 @@ function OverviewTab({ instance }: { instance: ClaudeInstance }) {
         </div>
       </div>
 
-      {/* Active sessions indicator */}
-      {instance.activeSessions.length > 0 && (
-        <div className="rounded-xl border border-green-500/20 bg-green-500/5 p-4">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
-            </span>
-            <span className="text-sm font-medium text-green-300">
-              {instance.activeSessions.length} active session
-              {instance.activeSessions.length > 1 ? "s" : ""} running
-            </span>
+      {/* Active Sessions Section */}
+      {instance.activeSessions.length > 0 ? (
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-gray-300">Active Sessions</h3>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {instance.activeSessions.map((session) => (
+              <div
+                key={session.sessionId}
+                className="rounded-xl border border-green-500/20 bg-green-500/5 p-4 space-y-3"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
+                  </span>
+                  <span className="text-sm font-medium text-green-300 font-mono">
+                    {truncate(session.sessionId, 16)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-4 text-xs text-gray-400">
+                  <span>PID {session.pid}</span>
+                  <span>{timeAgo(session.startedAt)}</span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => focusSession(instance.id)}
+                    className="rounded-lg border border-green-500/30 px-3 py-1.5 text-xs font-medium text-green-300 hover:bg-green-500/10 hover:border-green-500/50 transition-colors"
+                  >
+                    Focus Terminal
+                  </button>
+                  <button
+                    onClick={() =>
+                      navigate(
+                        `/instance/${encodeURIComponent(instance.id)}/sessions/${encodeURIComponent(session.sessionId)}`
+                      )
+                    }
+                    className="rounded-lg border border-gray-700 px-3 py-1.5 text-xs font-medium text-gray-400 hover:bg-gray-800 hover:border-gray-600 transition-colors"
+                  >
+                    View Log
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
+        </div>
+      ) : (
+        /* Launch Session Section */
+        <div className="rounded-xl border border-gray-800 bg-gray-900 p-5 space-y-4">
+          <h3 className="text-sm font-semibold text-gray-300">Launch Session</h3>
+          {launchState === "success" ? (
+            <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3">
+              <p className="text-sm text-green-300">
+                Session launched — check your terminal
+              </p>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => handleLaunch(false)}
+                disabled={launchState === "launching"}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50 transition-colors"
+              >
+                {launchState === "launching" ? "Launching..." : "New Session"}
+              </button>
+              {instance.sessions.length > 0 && (
+                <button
+                  onClick={() => handleLaunch(true)}
+                  disabled={launchState === "launching"}
+                  className="rounded-lg border border-gray-700 px-4 py-2 text-sm font-medium text-gray-300 hover:border-gray-600 hover:text-gray-100 disabled:opacity-50 transition-colors"
+                >
+                  {launchState === "launching" ? "Launching..." : "Resume Latest"}
+                </button>
+              )}
+            </div>
+          )}
+          <p className="text-xs text-gray-500">
+            Opens Claude Code in a new terminal window at this project's directory.
+          </p>
         </div>
       )}
     </div>
@@ -1215,23 +1326,23 @@ export default function InstanceDetail() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabName>("Overview");
 
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (silent = false) => {
     if (!id) return;
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(null);
-      const data = await getInstance(id);
-      // The API returns the full instance shape - cast as needed since
-      // the client type may be narrower than what the server sends
+      const data = await getInstance(id, silent);
       setInstance(data as unknown as ClaudeInstance);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load instance details",
-      );
+      if (!silent) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load instance details",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [id]);
 
@@ -1268,7 +1379,7 @@ export default function InstanceDetail() {
               <p className="mt-2 text-sm text-gray-400">{error}</p>
               <div className="mt-4 flex items-center justify-center gap-3">
                 <button
-                  onClick={fetchData}
+                  onClick={() => fetchData()}
                   className="rounded-lg bg-red-500/20 px-4 py-2 text-sm font-medium text-red-300 hover:bg-red-500/30 transition-colors"
                 >
                   Retry
@@ -1367,7 +1478,7 @@ export default function InstanceDetail() {
 
         {/* ---- Tab Content ---- */}
         <div className="pb-12">
-          {activeTab === "Overview" && <OverviewTab instance={instance} />}
+          {activeTab === "Overview" && <OverviewTab instance={instance} onRefresh={fetchData} />}
           {activeTab === "Settings" && <SettingsTab instance={instance} />}
           {activeTab === "Skills" && <SkillsTab instance={instance} />}
           {activeTab === "Agents" && <AgentsTab instance={instance} />}

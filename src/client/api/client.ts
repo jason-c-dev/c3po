@@ -211,8 +211,31 @@ export function getInstances(): Promise<ClaudeInstance[]> {
 }
 
 /** GET /api/instances/:id – returns a single instance by id. */
-export function getInstance(id: string): Promise<ClaudeInstance> {
-  return request<ClaudeInstance>(`/instances/${encodeURIComponent(id)}`);
+export function getInstance(id: string, refresh = false): Promise<ClaudeInstance> {
+  const qs = refresh ? '?refresh=true' : '';
+  return request<ClaudeInstance>(`/instances/${encodeURIComponent(id)}${qs}`);
+}
+
+/** POST /api/instances/:id/launch – launch a Claude Code session in a new terminal. */
+export function launchSession(instanceId: string, resume = false): Promise<{ success: boolean }> {
+  return request<{ success: boolean }>(`/instances/${encodeURIComponent(instanceId)}/launch`, {
+    method: 'POST',
+    body: JSON.stringify({ resume }),
+  });
+}
+
+/** DELETE /api/instances/:id – remove an orphaned instance from ~/.claude/projects/. */
+export function removeInstance(instanceId: string): Promise<{ success: boolean }> {
+  return request<{ success: boolean }>(`/instances/${encodeURIComponent(instanceId)}`, {
+    method: 'DELETE',
+  });
+}
+
+/** POST /api/instances/:id/focus – focus the terminal running this project's session. */
+export function focusSession(instanceId: string): Promise<{ success: boolean }> {
+  return request<{ success: boolean }>(`/instances/${encodeURIComponent(instanceId)}/focus`, {
+    method: 'POST',
+  });
 }
 
 // ---- Sessions -------------------------------------------------------------
