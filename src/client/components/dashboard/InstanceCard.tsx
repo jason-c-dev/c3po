@@ -61,7 +61,7 @@ export default function InstanceCard({ instance }: InstanceCardProps) {
   return (
     <button
       onClick={() => navigate(`/instance/${instance.id}`)}
-      className={`group flex flex-col rounded-xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 ${
+      className={`group flex h-full w-full flex-col rounded-lg px-4 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 ${
         isOrphaned
           ? "border border-amber-500/20 bg-amber-500/5 hover:border-amber-500/30"
           : "glass-card hover:shadow-lg hover:shadow-amber-500/5"
@@ -107,7 +107,7 @@ export default function InstanceCard({ instance }: InstanceCardProps) {
           </span>
         </div>
       ) : (
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex gap-1.5 overflow-hidden">
           <Badge
             label="skills"
             count={instance.skills.length}
@@ -136,7 +136,7 @@ export default function InstanceCard({ instance }: InstanceCardProps) {
       )}
 
       {/* Footer */}
-      <div className="mt-4 flex items-center justify-between border-t border-border-primary pt-3">
+      <div className="mt-auto flex items-center justify-between border-t border-border-primary pt-2">
         <span className="text-xs text-text-muted">
           {instance.sessions.length} session{instance.sessions.length !== 1 ? "s" : ""}
         </span>

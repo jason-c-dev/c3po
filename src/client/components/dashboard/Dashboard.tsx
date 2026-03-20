@@ -180,7 +180,7 @@ export default function Dashboard() {
         </h2>
 
         {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <InstanceCardSkeleton key={i} />
             ))}
@@ -195,11 +195,14 @@ export default function Dashboard() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div
+            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            style={{ gridAutoRows: '120px' }}
+          >
             {sortedInstances.map((instance, i) => (
               <div
                 key={instance.id}
-                className="animate-card-enter"
+                className="animate-card-enter h-full"
                 style={{ animationDelay: `${i * 50}ms` }}
               >
                 <InstanceCard instance={instance} />
