@@ -61,20 +61,20 @@ export default function InstanceCard({ instance }: InstanceCardProps) {
   return (
     <button
       onClick={() => navigate(`/instance/${instance.id}`)}
-      className={`group flex flex-col rounded-xl border p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/20 ${
+      className={`group flex flex-col rounded-xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 ${
         isOrphaned
-          ? "border-amber-500/20 bg-amber-500/5 hover:border-amber-500/30"
-          : "border-gray-800 bg-gray-900 hover:border-gray-700"
+          ? "border border-amber-500/20 bg-amber-500/5 hover:border-amber-500/30"
+          : "glass-card hover:shadow-lg hover:shadow-amber-500/5"
       }`}
     >
       {/* Header row */}
       <div className="flex items-start justify-between">
         <div className="min-w-0 flex-1">
-          <h3 className={`truncate text-sm font-semibold ${isOrphaned ? "text-gray-400 italic" : "text-gray-100 group-hover:text-white"}`}>
+          <h3 className={`truncate text-sm font-semibold ${isOrphaned ? "text-text-secondary italic" : "text-text-primary group-hover:text-accent-gold"}`}>
             {instance.name}
           </h3>
           <p
-            className="mt-0.5 truncate text-xs text-gray-500"
+            className="mt-0.5 truncate text-xs text-text-muted"
             title={instance.projectPath}
           >
             {truncatePath(instance.projectPath)}
@@ -94,7 +94,7 @@ export default function InstanceCard({ instance }: InstanceCardProps) {
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500" />
             </>
           ) : (
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gray-600" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-text-muted" />
           )}
         </span>
       </div>
@@ -136,11 +136,11 @@ export default function InstanceCard({ instance }: InstanceCardProps) {
       )}
 
       {/* Footer */}
-      <div className="mt-4 flex items-center justify-between border-t border-gray-800 pt-3">
-        <span className="text-xs text-gray-500">
+      <div className="mt-4 flex items-center justify-between border-t border-border-primary pt-3">
+        <span className="text-xs text-text-muted">
           {instance.sessions.length} session{instance.sessions.length !== 1 ? "s" : ""}
         </span>
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-text-muted">
           {timeAgo(lastModified)}
         </span>
       </div>

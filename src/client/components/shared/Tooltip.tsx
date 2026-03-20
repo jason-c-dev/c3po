@@ -39,10 +39,10 @@ export default function Tooltip({ content, children, position = 'top' }: Tooltip
   };
 
   const arrowClasses: Record<string, string> = {
-    top: 'top-full left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-b-transparent border-t-gray-900',
-    bottom: 'bottom-full left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-t-transparent border-b-gray-900',
-    left: 'left-full top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-r-transparent border-l-gray-900',
-    right: 'right-full top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-l-transparent border-r-gray-900',
+    top: 'top-full left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-b-transparent border-t-surface-secondary',
+    bottom: 'bottom-full left-1/2 -translate-x-1/2 border-l-transparent border-r-transparent border-t-transparent border-b-surface-secondary',
+    left: 'left-full top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-r-transparent border-l-surface-secondary',
+    right: 'right-full top-1/2 -translate-y-1/2 border-t-transparent border-b-transparent border-l-transparent border-r-surface-secondary',
   };
 
   return (
@@ -61,9 +61,8 @@ export default function Tooltip({ content, children, position = 'top' }: Tooltip
           className={`absolute z-50 ${positionClasses[position]} pointer-events-none`}
           role="tooltip"
         >
-          <div className="relative bg-gray-900 text-gray-100 text-xs px-2.5 py-1.5 rounded-md shadow-lg border border-gray-700 whitespace-nowrap">
+          <div className="relative bg-surface-secondary text-text-primary text-xs px-2.5 py-1.5 rounded-md shadow-lg border border-border-secondary whitespace-nowrap">
             {content}
-            {/* Arrow */}
             <div
               className={`absolute w-0 h-0 border-4 ${arrowClasses[position]}`}
             />

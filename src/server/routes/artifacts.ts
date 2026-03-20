@@ -153,4 +153,137 @@ router.get('/:instanceId/memory', async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * PUT /api/artifacts/:instanceId/skills/:skillName
+ * Writes a skill file for an instance.
+ * Expects { content: string } in the request body.
+ */
+router.put('/:instanceId/skills/:skillName', async (req: Request, res: Response) => {
+  try {
+    const instance = await getInstanceById(req.params.instanceId as string);
+    if (!instance) {
+      res.status(404).json({ error: 'Instance not found' });
+      return;
+    }
+
+    const skillName = req.params.skillName as string;
+    const skill = instance.skills.find((s) => s.name === skillName);
+    if (!skill) {
+      res.status(404).json({ error: 'Skill not found' });
+      return;
+    }
+
+    const { content } = req.body;
+    if (typeof content !== 'string') {
+      res.status(400).json({ error: 'Request body must include a "content" string field' });
+      return;
+    }
+
+    await safeWriteFile(skill.filePath, content);
+    cache.clear();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
+/**
+ * PUT /api/artifacts/:instanceId/agents/:agentName
+ * Writes an agent file for an instance.
+ * Expects { content: string } in the request body.
+ */
+router.put('/:instanceId/agents/:agentName', async (req: Request, res: Response) => {
+  try {
+    const instance = await getInstanceById(req.params.instanceId as string);
+    if (!instance) {
+      res.status(404).json({ error: 'Instance not found' });
+      return;
+    }
+
+    const agentName = req.params.agentName as string;
+    const agent = instance.agents.find((a) => a.name === agentName);
+    if (!agent) {
+      res.status(404).json({ error: 'Agent not found' });
+      return;
+    }
+
+    const { content } = req.body;
+    if (typeof content !== 'string') {
+      res.status(400).json({ error: 'Request body must include a "content" string field' });
+      return;
+    }
+
+    await safeWriteFile(agent.filePath, content);
+    cache.clear();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
+/**
+ * PUT /api/artifacts/:instanceId/commands/:commandName
+ * Writes a command file for an instance.
+ * Expects { content: string } in the request body.
+ */
+router.put('/:instanceId/commands/:commandName', async (req: Request, res: Response) => {
+  try {
+    const instance = await getInstanceById(req.params.instanceId as string);
+    if (!instance) {
+      res.status(404).json({ error: 'Instance not found' });
+      return;
+    }
+
+    const commandName = req.params.commandName as string;
+    const command = instance.commands.find((c) => c.name === commandName);
+    if (!command) {
+      res.status(404).json({ error: 'Command not found' });
+      return;
+    }
+
+    const { content } = req.body;
+    if (typeof content !== 'string') {
+      res.status(400).json({ error: 'Request body must include a "content" string field' });
+      return;
+    }
+
+    await safeWriteFile(command.filePath, content);
+    cache.clear();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
+/**
+ * PUT /api/artifacts/:instanceId/memory
+ * Writes the memory file for an instance.
+ * Expects { content: string } in the request body.
+ */
+router.put('/:instanceId/memory', async (req: Request, res: Response) => {
+  try {
+    const instance = await getInstanceById(req.params.instanceId as string);
+    if (!instance) {
+      res.status(404).json({ error: 'Instance not found' });
+      return;
+    }
+
+    const { content } = req.body;
+    if (typeof content !== 'string') {
+      res.status(400).json({ error: 'Request body must include a "content" string field' });
+      return;
+    }
+
+    // Memory lives in ~/.claude/projects/<encoded>/memory/MEMORY.md
+    const homedir = (await import('node:os')).homedir();
+    const encodedPath = instance.projectPath.replace(/\//g, '-');
+    const memoryPath = join(homedir, '.claude', 'projects', encodedPath, 'memory', 'MEMORY.md');
+    await safeWriteFile(memoryPath, content);
+    cache.clear();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
 export default router;

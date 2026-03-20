@@ -367,6 +367,65 @@ export function getMemory(instanceId: string): Promise<MemoryResponse> {
   );
 }
 
+/** PUT /api/artifacts/:instanceId/skills/:skillName – writes skill content. */
+export function updateSkill(
+  instanceId: string,
+  skillName: string,
+  content: string,
+): Promise<void> {
+  return request<void>(
+    `/artifacts/${encodeURIComponent(instanceId)}/skills/${encodeURIComponent(skillName)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ content }),
+    },
+  );
+}
+
+/** PUT /api/artifacts/:instanceId/agents/:agentName – writes agent content. */
+export function updateAgent(
+  instanceId: string,
+  agentName: string,
+  content: string,
+): Promise<void> {
+  return request<void>(
+    `/artifacts/${encodeURIComponent(instanceId)}/agents/${encodeURIComponent(agentName)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ content }),
+    },
+  );
+}
+
+/** PUT /api/artifacts/:instanceId/commands/:commandName – writes command content. */
+export function updateCommand(
+  instanceId: string,
+  commandName: string,
+  content: string,
+): Promise<void> {
+  return request<void>(
+    `/artifacts/${encodeURIComponent(instanceId)}/commands/${encodeURIComponent(commandName)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ content }),
+    },
+  );
+}
+
+/** PUT /api/artifacts/:instanceId/memory – writes memory content. */
+export function updateMemory(
+  instanceId: string,
+  content: string,
+): Promise<void> {
+  return request<void>(
+    `/artifacts/${encodeURIComponent(instanceId)}/memory`,
+    {
+      method: "PUT",
+      body: JSON.stringify({ content }),
+    },
+  );
+}
+
 // ---- Global ---------------------------------------------------------------
 
 /** GET /api/global/stats – returns aggregate statistics. */

@@ -56,13 +56,11 @@ export default function SessionViewer() {
         }
 
         const data: SessionData = await res.json();
-        // Reverse so newest message is first in the array
         const reversed = [...data.messages].reverse();
 
         if (isInitial) {
           setMessages(reversed);
         } else {
-          // Older pages append at the end (below newest)
           setMessages((prev) => [...prev, ...reversed]);
         }
 
@@ -83,7 +81,6 @@ export default function SessionViewer() {
     fetchMessages();
   }, [fetchMessages]);
 
-  // Ctrl+F to toggle search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'f') {
@@ -145,11 +142,6 @@ export default function SessionViewer() {
       .map((block: any) => block.thinking || '');
   };
 
-  const hasThinkingBlocks = (msg: SessionMessage): boolean => {
-    if (!Array.isArray(msg.message?.content)) return false;
-    return msg.message.content.some((block: any) => block.type === 'thinking');
-  };
-
   const getToolUseBlocks = (msg: SessionMessage): any[] => {
     if (!Array.isArray(msg.message?.content)) return [];
     return msg.message.content.filter((block: any) => block.type === 'tool_use');
@@ -178,7 +170,7 @@ export default function SessionViewer() {
       );
     }
 
-    // User messages — check if it's actually a tool_result wrapped in user role
+    // User messages
     if (type === 'user' || type === 'human') {
       const contentBlocks = Array.isArray(msg.message?.content) ? msg.message.content : [];
       const isToolResult = contentBlocks.length > 0 && contentBlocks.every(
@@ -186,7 +178,6 @@ export default function SessionViewer() {
       );
 
       if (isToolResult) {
-        // Render as tool results, not as user message
         return (
           <div key={msg.uuid || index} className="flex justify-start my-2">
             <div className="max-w-[75%]">
@@ -200,7 +191,7 @@ export default function SessionViewer() {
                       </Badge>
                     }
                   >
-                    <pre className="p-2 bg-gray-900 rounded text-xs text-gray-300 overflow-auto max-h-64">
+                    <pre className="p-2 bg-surface-primary rounded text-xs text-text-secondary overflow-auto max-h-64">
                       {typeof result.content === 'string'
                         ? result.content.substring(0, 2000)
                         : Array.isArray(result.content)
@@ -210,23 +201,22 @@ export default function SessionViewer() {
                   </CollapsibleSection>
                 </div>
               ))}
-              <span className="text-[10px] text-gray-500">{formatTimestamp(msg.timestamp)}</span>
+              <span className="text-[10px] text-text-muted">{formatTimestamp(msg.timestamp)}</span>
             </div>
           </div>
         );
       }
 
-      // Regular user text message
       return (
         <div key={msg.uuid || index} className="flex justify-end my-2">
           <div className="max-w-[75%]">
             <div className="px-4 py-3 bg-blue-600/30 border border-blue-700/40 rounded-2xl rounded-br-md">
-              <p className="text-sm text-gray-100 whitespace-pre-wrap break-words">
+              <p className="text-sm text-text-primary whitespace-pre-wrap break-words">
                 {getMessageContent(msg)}
               </p>
             </div>
             <div className="flex justify-end mt-1 gap-1.5">
-              <span className="text-[10px] text-gray-500">{formatTimestamp(msg.timestamp)}</span>
+              <span className="text-[10px] text-text-muted">{formatTimestamp(msg.timestamp)}</span>
             </div>
           </div>
         </div>
@@ -240,7 +230,6 @@ export default function SessionViewer() {
       return (
         <div key={msg.uuid || index} className="flex justify-start my-2">
           <div className="max-w-[75%]">
-            {/* Thinking blocks — only show if there's actual content (Claude Code redacts these) */}
             {thinkingBlocks.some(t => t) && showThinking && (
               <div className="mb-2">
                 {thinkingBlocks.filter(t => t).map((thinking, i) => (
@@ -254,12 +243,10 @@ export default function SessionViewer() {
               </div>
             )}
 
-            {/* Main message content */}
-            <div className="px-4 py-3 bg-gray-800 border border-gray-700 rounded-2xl rounded-bl-md">
-              <p className="text-sm text-gray-200 whitespace-pre-wrap break-words">{textContent}</p>
+            <div className="px-4 py-3 bg-surface-tertiary border border-border-secondary rounded-2xl rounded-bl-md">
+              <p className="text-sm text-text-primary whitespace-pre-wrap break-words">{textContent}</p>
             </div>
 
-            {/* Tool use blocks */}
             {toolUseBlocks.map((tool, i) => (
               <div key={`tool-${i}`} className="mt-2">
                 <CollapsibleSection
@@ -268,8 +255,8 @@ export default function SessionViewer() {
                 >
                   <div className="space-y-2">
                     <div>
-                      <span className="text-xs text-gray-500 font-medium">Input:</span>
-                      <pre className="mt-1 p-2 bg-gray-900 rounded text-xs text-gray-300 overflow-auto max-h-64">
+                      <span className="text-xs text-text-muted font-medium">Input:</span>
+                      <pre className="mt-1 p-2 bg-surface-primary rounded text-xs text-text-secondary overflow-auto max-h-64">
                         {JSON.stringify(tool.input, null, 2)}
                       </pre>
                     </div>
@@ -278,7 +265,6 @@ export default function SessionViewer() {
               </div>
             ))}
 
-            {/* Tool result blocks */}
             {toolResultBlocks.map((result, i) => (
               <div key={`result-${i}`} className="mt-2">
                 <CollapsibleSection
@@ -289,7 +275,7 @@ export default function SessionViewer() {
                     </Badge>
                   }
                 >
-                  <pre className="p-2 bg-gray-900 rounded text-xs text-gray-300 overflow-auto max-h-64">
+                  <pre className="p-2 bg-surface-primary rounded text-xs text-text-secondary overflow-auto max-h-64">
                     {typeof result.content === 'string'
                       ? result.content
                       : JSON.stringify(result.content, null, 2)}
@@ -298,9 +284,8 @@ export default function SessionViewer() {
               </div>
             ))}
 
-            {/* Metadata */}
             <div className="flex items-center gap-2 mt-1">
-              <span className="text-[10px] text-gray-500">{formatTimestamp(msg.timestamp)}</span>
+              <span className="text-[10px] text-text-muted">{formatTimestamp(msg.timestamp)}</span>
               {msg.model && <Badge color="blue" size="sm">{msg.model}</Badge>}
             </div>
           </div>
@@ -311,10 +296,10 @@ export default function SessionViewer() {
     // Fallback for unknown message types
     return (
       <div key={msg.uuid || index} className="flex justify-center my-2">
-        <div className="max-w-2xl px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-400 text-sm">
+        <div className="max-w-2xl px-4 py-2 bg-surface-tertiary border border-border-secondary rounded-lg text-text-secondary text-sm">
           <div className="flex items-center gap-2 mb-1">
             <Badge color="gray" size="sm">{type}</Badge>
-            <span className="text-[10px] text-gray-500">{formatTimestamp(msg.timestamp)}</span>
+            <span className="text-[10px] text-text-muted">{formatTimestamp(msg.timestamp)}</span>
           </div>
           <pre className="text-xs overflow-auto max-h-48">
             {typeof msg.message === 'string' ? msg.message : JSON.stringify(msg.message, null, 2)}
@@ -327,7 +312,7 @@ export default function SessionViewer() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <svg className="w-8 h-8 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24">
+        <svg className="w-8 h-8 animate-spin text-accent-gold" fill="none" viewBox="0 0 24 24">
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
           <path
             className="opacity-75"
@@ -344,10 +329,10 @@ export default function SessionViewer() {
       <div className="flex flex-col items-center justify-center py-20">
         <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-8 text-center">
           <h2 className="text-lg font-semibold text-red-400">Session unavailable</h2>
-          <p className="mt-2 text-sm text-gray-400">{error}</p>
+          <p className="mt-2 text-sm text-text-secondary">{error}</p>
           <button
             onClick={() => navigate(`/instance/${instanceId}`)}
-            className="mt-4 rounded-lg bg-gray-800 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700"
+            className="mt-4 rounded-lg bg-surface-tertiary px-4 py-2 text-sm text-text-secondary hover:bg-surface-secondary"
           >
             Back to instance
           </button>
@@ -359,11 +344,11 @@ export default function SessionViewer() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700 bg-gray-900/50 shrink-0">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border-secondary bg-surface-secondary/50 shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate(`/instance/${instanceId}`)}
-            className="p-1.5 text-gray-400 hover:text-gray-200 hover:bg-gray-700 rounded-lg transition-colors"
+            className="p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-tertiary rounded-lg transition-colors"
             aria-label="Back to instance"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -372,15 +357,14 @@ export default function SessionViewer() {
           </button>
 
           <div>
-            <h2 className="text-sm font-medium text-gray-200">Session</h2>
-            <p className="text-xs text-gray-500 font-mono">{sessionId}</p>
+            <h2 className="text-sm font-medium text-text-primary">Session</h2>
+            <p className="text-xs text-text-muted font-mono">{sessionId}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <Badge color="gray" size="sm">{totalCount} messages</Badge>
 
-          {/* Search toggle */}
           <button
             onClick={() => {
               setShowSearch((prev) => !prev);
@@ -388,40 +372,30 @@ export default function SessionViewer() {
             }}
             className={`p-1.5 rounded-lg transition-colors ${
               showSearch
-                ? 'text-blue-400 bg-blue-900/30'
-                : 'text-gray-400 hover:text-gray-200 hover:bg-gray-700'
+                ? 'text-accent-gold bg-accent-gold-dim'
+                : 'text-text-secondary hover:text-text-primary hover:bg-surface-tertiary'
             }`}
             aria-label="Search messages"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
             </svg>
           </button>
-
-          {/* Thinking toggle — hidden since Claude Code redacts thinking from JSONL */}
         </div>
       </div>
 
       {/* Search bar */}
       {showSearch && (
-        <div className="px-4 py-2 border-b border-gray-700 bg-gray-900/30 shrink-0">
+        <div className="px-4 py-2 border-b border-border-secondary bg-surface-secondary/30 shrink-0">
           <div className="relative">
             <svg
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
               strokeWidth={2}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
             </svg>
             <input
               ref={searchInputRef}
@@ -429,12 +403,12 @@ export default function SessionViewer() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search in conversation..."
-              className="w-full pl-10 pr-8 py-1.5 bg-gray-800 border border-gray-700 rounded-lg text-gray-200 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-8 py-1.5 bg-surface-tertiary border border-border-secondary rounded-lg text-text-primary text-sm placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent-gold"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-secondary"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -443,7 +417,7 @@ export default function SessionViewer() {
             )}
           </div>
           {searchQuery && (
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-text-muted">
               {filteredMessages.length} result{filteredMessages.length !== 1 ? 's' : ''} found
             </p>
           )}
@@ -452,25 +426,19 @@ export default function SessionViewer() {
 
       {/* Messages */}
       <div className="flex-1 overflow-auto px-4 py-4 space-y-1">
-        {/* Rendered messages (newest first — page 0 is the latest messages) */}
         {filteredMessages.map((msg, index) => renderMessage(msg, index))}
 
-        {/* Load older messages at the bottom */}
         {hasMore && (
           <div className="flex justify-center mt-4">
             <button
               onClick={() => fetchMessages(currentPage + 1)}
               disabled={loadingMore}
-              className="flex items-center gap-2 px-3 py-1.5 text-xs text-gray-400 hover:text-gray-200 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-3 py-1.5 text-xs text-text-secondary hover:text-text-primary bg-surface-tertiary hover:bg-surface-secondary border border-border-secondary rounded-lg transition-colors disabled:opacity-50"
             >
               {loadingMore ? (
                 <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                 </svg>
               ) : (
                 <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -482,15 +450,10 @@ export default function SessionViewer() {
           </div>
         )}
 
-        {/* Empty state */}
         {filteredMessages.length === 0 && !loading && (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-16 text-text-muted">
             <svg className="w-12 h-12 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
             <p className="text-sm">
               {searchQuery ? 'No messages match your search' : 'No messages in this session'}

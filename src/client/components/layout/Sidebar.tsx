@@ -7,36 +7,24 @@ import { getInstances, discoverInstances, type ClaudeInstance } from "../../api/
 
 function HomeIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.5}
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"
-      />
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
     </svg>
   );
 }
 
 function ChartIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.5}
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"
-      />
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+    </svg>
+  );
+}
+
+function GraphIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
     </svg>
   );
 }
@@ -56,29 +44,15 @@ function ChevronIcon({
       strokeWidth={1.5}
       stroke="currentColor"
     >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M15.75 19.5L8.25 12l7.5-7.5"
-      />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
     </svg>
   );
 }
 
 function RefreshIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.5}
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182M20.016 4.356v4.992"
-      />
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182M20.016 4.356v4.992" />
     </svg>
   );
 }
@@ -131,24 +105,31 @@ export default function Sidebar() {
   const isInstanceActive = (id: string) =>
     location.pathname.startsWith(`/instance/${id}`);
 
+  const navLinkClasses = (active: boolean) =>
+    `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+      active
+        ? "border-l-2 border-accent-gold bg-accent-gold-dim text-text-primary"
+        : "text-text-secondary hover:bg-surface-tertiary hover:text-text-primary"
+    }`;
+
   return (
     <aside
-      className={`flex flex-col border-r border-gray-800 bg-gray-900 transition-all duration-200 ${
+      className={`flex flex-col border-r border-border-primary bg-surface-secondary transition-all duration-250 ease-out ${
         collapsed ? "w-16" : "w-70"
       }`}
     >
       {/* Logo + collapse toggle */}
-      <div className="flex h-14 items-center justify-between border-b border-gray-800 px-4">
+      <div className="flex h-14 items-center justify-between border-b border-border-primary px-4">
         <Link
           to="/"
-          className="flex items-center gap-2 text-lg font-bold text-white"
+          className="flex items-center gap-2 text-lg font-bold"
         >
           <span className="text-xl">⚡</span>
-          {!collapsed && <span>C3PO</span>}
+          {!collapsed && <span className="gold-gradient-text">C3PO</span>}
         </Link>
         <button
           onClick={toggleCollapsed}
-          className="rounded p-1 text-gray-400 hover:bg-gray-800 hover:text-gray-200"
+          className="rounded p-1 text-text-secondary hover:bg-surface-tertiary hover:text-text-primary"
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           <ChevronIcon direction={collapsed ? "right" : "left"} />
@@ -160,35 +141,27 @@ export default function Sidebar() {
         {/* Primary links */}
         <ul className="space-y-1">
           <li>
-            <Link
-              to="/"
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                isActive("/")
-                  ? "bg-gray-800 text-white"
-                  : "text-gray-400 hover:bg-gray-800/60 hover:text-gray-200"
-              }`}
-            >
+            <Link to="/" className={navLinkClasses(isActive("/"))}>
               <HomeIcon />
               {!collapsed && <span>Dashboard</span>}
             </Link>
           </li>
           <li>
-            <Link
-              to="/global/stats"
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                isActive("/global/stats")
-                  ? "bg-gray-800 text-white"
-                  : "text-gray-400 hover:bg-gray-800/60 hover:text-gray-200"
-              }`}
-            >
+            <Link to="/global/stats" className={navLinkClasses(isActive("/global/stats"))}>
               <ChartIcon />
               {!collapsed && <span>Global Stats</span>}
+            </Link>
+          </li>
+          <li>
+            <Link to="/graph" className={navLinkClasses(isActive("/graph"))}>
+              <GraphIcon />
+              {!collapsed && <span>Graph</span>}
             </Link>
           </li>
         </ul>
 
         {/* Divider */}
-        <div className="my-4 border-t border-gray-800" />
+        <div className="my-4 border-t border-border-primary" />
 
         {/* User settings (home dir) */}
         {!loading && (() => {
@@ -197,7 +170,7 @@ export default function Sidebar() {
           return (
             <>
               {!collapsed && (
-                <h3 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <h3 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
                   User
                 </h3>
               )}
@@ -205,33 +178,33 @@ export default function Sidebar() {
                 onClick={() => navigate(`/instance/${userHome.id}`)}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                   isInstanceActive(userHome.id)
-                    ? "bg-gray-800 text-white"
-                    : "text-gray-400 hover:bg-gray-800/60 hover:text-gray-200"
+                    ? "border-l-2 border-accent-gold bg-accent-gold-dim text-text-primary"
+                    : "text-text-secondary hover:bg-surface-tertiary hover:text-text-primary"
                 }`}
                 title={userHome.projectPath}
               >
-                <svg className="h-4 w-4 shrink-0 text-amber-400" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                <svg className="h-4 w-4 shrink-0 text-accent-gold" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                 </svg>
                 {!collapsed && (
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium text-amber-300">
+                    <div className="truncate font-medium text-accent-gold">
                       {userHome.name}
                     </div>
-                    <div className="truncate text-xs text-gray-500">
+                    <div className="truncate text-xs text-text-muted">
                       Global settings & plugins
                     </div>
                   </div>
                 )}
               </button>
-              <div className="my-3 border-t border-gray-800" />
+              <div className="my-3 border-t border-border-primary" />
             </>
           );
         })()}
 
         {/* Projects section */}
         {!collapsed && (
-          <h3 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <h3 className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
             Projects
           </h3>
         )}
@@ -244,7 +217,7 @@ export default function Sidebar() {
           </div>
         ) : instances.filter((i: any) => i.instanceType !== 'user-home').length === 0 ? (
           !collapsed && (
-            <p className="px-3 text-xs text-gray-500">
+            <p className="px-3 text-xs text-text-muted">
               No projects found. Click rescan below.
             </p>
           )
@@ -252,7 +225,7 @@ export default function Sidebar() {
           <ul className="space-y-1">
             {(() => {
               const projects = instances.filter((i: any) => i.instanceType !== 'user-home');
-              // Build parent→children map
+              // Build parent->children map
               const children = new Map<string, typeof projects>();
               const topLevel: typeof projects = [];
               for (const inst of projects) {
@@ -276,12 +249,12 @@ export default function Sidebar() {
                         nested ? "pl-7 pr-3" : "px-3"
                       } ${
                         isInstanceActive(instance.id)
-                          ? "bg-gray-800 text-white"
+                          ? "border-l-2 border-accent-gold bg-accent-gold-dim text-text-primary"
                           : orphaned
-                            ? "text-gray-600 hover:bg-gray-800/40 hover:text-gray-400"
-                            : "text-gray-400 hover:bg-gray-800/60 hover:text-gray-200"
+                            ? "text-text-muted hover:bg-surface-tertiary/40 hover:text-text-secondary"
+                            : "text-text-secondary hover:bg-surface-tertiary hover:text-text-primary"
                       }`}
-                      title={orphaned ? `${instance.projectPath} (orphaned — no config or sessions)` : instance.projectPath}
+                      title={orphaned ? `${instance.projectPath} (orphaned)` : instance.projectPath}
                     >
                       <span className="relative flex h-2 w-2 shrink-0">
                         {instance.activeSessions.length > 0 ? (
@@ -292,16 +265,16 @@ export default function Sidebar() {
                         ) : orphaned ? (
                           <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500/50" />
                         ) : (
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-gray-600" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-text-muted" />
                         )}
                       </span>
                       {!collapsed && (
                         <div className="min-w-0 flex-1">
-                          <div className={`truncate font-medium ${orphaned ? "text-gray-600 italic" : nested ? "text-gray-400" : "text-gray-200"}`}>
+                          <div className={`truncate font-medium ${orphaned ? "text-text-muted italic" : nested ? "text-text-secondary" : "text-text-primary"}`}>
                             {nested ? "└ " : ""}{instance.name}
                           </div>
                           {!nested && (
-                            <div className="truncate text-xs text-gray-500">
+                            <div className="truncate text-xs text-text-muted">
                               {truncatePath(instance.projectPath)}
                             </div>
                           )}
@@ -324,14 +297,14 @@ export default function Sidebar() {
       </nav>
 
       {/* Rescan button at bottom */}
-      <div className="border-t border-gray-800 p-3">
+      <div className="border-t border-border-primary p-3">
         <button
           onClick={handleRescan}
           disabled={scanning}
           className={`flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
             scanning
-              ? "cursor-not-allowed bg-gray-800 text-gray-500"
-              : "bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white"
+              ? "cursor-not-allowed bg-surface-tertiary text-text-muted"
+              : "bg-surface-tertiary text-text-secondary hover:bg-accent-gold-dim hover:text-accent-gold"
           }`}
         >
           <RefreshIcon

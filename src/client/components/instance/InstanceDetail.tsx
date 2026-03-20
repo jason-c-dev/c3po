@@ -1,6 +1,19 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { getInstance, updateInstanceSettings, launchSession, focusSession, removeInstance } from "../../api/client";
+import {
+  getInstance,
+  updateInstanceSettings,
+  launchSession,
+  focusSession,
+  removeInstance,
+  updateSkill,
+  updateAgent,
+  updateCommand,
+  updateMemory,
+  updateClaudeMd,
+} from "../../api/client";
+import MarkdownEditor from "../editors/MarkdownEditor";
+import { useTheme } from "../../contexts/ThemeContext";
 
 // ---------------------------------------------------------------------------
 // Types – ClaudeInstance shape from the full API
@@ -152,7 +165,7 @@ function highlightJson(obj: unknown): string {
     )
     .replace(
       /:\s*(null)/g,
-      ': <span class="text-gray-500">$1</span>',
+      ': <span class="text-text-muted">$1</span>',
     );
 }
 
@@ -167,20 +180,20 @@ function permissionColor(perm: string): string {
     return "bg-green-500/20 text-green-300 border-green-500/30";
   if (lower.includes("websearch") || lower.includes("web_search") || lower.includes("search"))
     return "bg-purple-500/20 text-purple-300 border-purple-500/30";
-  return "bg-gray-500/20 text-gray-300 border-gray-500/30";
+  return "bg-surface-tertiary/50 text-text-secondary border-border-secondary";
 }
 
 /** Source badge for skills */
 function sourceBadgeClasses(source: string): string {
   switch (source.toLowerCase()) {
     case "local":
-      return "bg-gray-500/20 text-gray-400 border-gray-500/30";
+      return "bg-surface-tertiary/50 text-text-secondary border-border-secondary";
     case "symlink":
       return "bg-blue-500/20 text-blue-300 border-blue-500/30";
     case "marketplace":
       return "bg-purple-500/20 text-purple-300 border-purple-500/30";
     default:
-      return "bg-gray-500/20 text-gray-400 border-gray-500/30";
+      return "bg-surface-tertiary/50 text-text-secondary border-border-secondary";
   }
 }
 
@@ -224,7 +237,7 @@ function renderMarkdown(md: string): React.ReactElement {
         elements.push(
           <pre
             key={`code-${codeKey++}`}
-            className="my-2 overflow-x-auto rounded-lg bg-gray-950 p-3 text-sm text-gray-300 font-mono border border-gray-800"
+            className="my-2 overflow-x-auto rounded-lg bg-surface-primary p-3 text-sm text-text-secondary font-mono border border-border-primary"
           >
             {codeBuffer.join("\n")}
           </pre>,
@@ -246,7 +259,7 @@ function renderMarkdown(md: string): React.ReactElement {
       elements.push(
         <h3
           key={i}
-          className="mt-4 mb-1 text-base font-semibold text-gray-200"
+          className="mt-4 mb-1 text-base font-semibold text-text-primary"
         >
           {line.slice(4)}
         </h3>,
@@ -255,7 +268,7 @@ function renderMarkdown(md: string): React.ReactElement {
       elements.push(
         <h2
           key={i}
-          className="mt-5 mb-1 text-lg font-bold text-gray-100"
+          className="mt-5 mb-1 text-lg font-bold text-text-primary"
         >
           {line.slice(3)}
         </h2>,
@@ -264,14 +277,14 @@ function renderMarkdown(md: string): React.ReactElement {
       elements.push(
         <h1
           key={i}
-          className="mt-6 mb-2 text-xl font-bold text-white"
+          className="mt-6 mb-2 text-xl font-bold text-text-primary"
         >
           {line.slice(2)}
         </h1>,
       );
     } else if (line.startsWith("- ") || line.startsWith("* ")) {
       elements.push(
-        <li key={i} className="ml-4 text-sm text-gray-300 list-disc">
+        <li key={i} className="ml-4 text-sm text-text-secondary list-disc">
           {line.slice(2)}
         </li>,
       );
@@ -279,7 +292,7 @@ function renderMarkdown(md: string): React.ReactElement {
       elements.push(<div key={i} className="h-2" />);
     } else {
       elements.push(
-        <p key={i} className="text-sm text-gray-300 leading-relaxed">
+        <p key={i} className="text-sm text-text-secondary leading-relaxed">
           {line}
         </p>,
       );
@@ -291,7 +304,7 @@ function renderMarkdown(md: string): React.ReactElement {
     elements.push(
       <pre
         key={`code-${codeKey}`}
-        className="my-2 overflow-x-auto rounded-lg bg-gray-950 p-3 text-sm text-gray-300 font-mono border border-gray-800"
+        className="my-2 overflow-x-auto rounded-lg bg-surface-primary p-3 text-sm text-text-secondary font-mono border border-border-primary"
       >
         {codeBuffer.join("\n")}
       </pre>,
@@ -307,13 +320,13 @@ function renderMarkdown(md: string): React.ReactElement {
 
 function DetailSkeleton() {
   return (
-    <div className="min-h-screen bg-gray-950 p-6 space-y-6">
+    <div className="min-h-screen bg-surface-primary p-6 space-y-6">
       {/* Header skeleton */}
       <div className="flex items-center gap-3">
-        <div className="h-9 w-9 rounded-lg bg-gray-800 animate-pulse" />
+        <div className="h-9 w-9 rounded-lg bg-surface-tertiary animate-pulse" />
         <div>
-          <div className="h-7 w-56 rounded bg-gray-800 animate-pulse mb-1.5" />
-          <div className="h-4 w-80 rounded bg-gray-800 animate-pulse" />
+          <div className="h-7 w-56 rounded bg-surface-tertiary animate-pulse mb-1.5" />
+          <div className="h-4 w-80 rounded bg-surface-tertiary animate-pulse" />
         </div>
       </div>
       {/* Tab bar skeleton */}
@@ -321,20 +334,20 @@ function DetailSkeleton() {
         {Array.from({ length: 7 }).map((_, i) => (
           <div
             key={i}
-            className="h-9 w-20 rounded-lg bg-gray-800 animate-pulse"
+            className="h-9 w-20 rounded-lg bg-surface-tertiary animate-pulse"
           />
         ))}
       </div>
       {/* Content skeleton */}
-      <div className="rounded-xl border border-gray-800 bg-gray-900 p-6 space-y-4">
-        <div className="h-5 w-40 rounded bg-gray-800 animate-pulse" />
-        <div className="h-4 w-full rounded bg-gray-800 animate-pulse" />
-        <div className="h-4 w-3/4 rounded bg-gray-800 animate-pulse" />
+      <div className="rounded-xl border border-border-primary bg-surface-secondary p-6 space-y-4">
+        <div className="h-5 w-40 rounded bg-surface-tertiary animate-pulse" />
+        <div className="h-4 w-full rounded bg-surface-tertiary animate-pulse" />
+        <div className="h-4 w-3/4 rounded bg-surface-tertiary animate-pulse" />
         <div className="grid grid-cols-4 gap-4 mt-4">
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="h-20 rounded-lg bg-gray-800 animate-pulse"
+              className="h-20 rounded-lg bg-surface-tertiary animate-pulse"
             />
           ))}
         </div>
@@ -354,6 +367,7 @@ function ExpandableCard({
   content,
   expanded,
   onToggle,
+  editButton,
 }: {
   title: string;
   subtitle?: string;
@@ -361,50 +375,58 @@ function ExpandableCard({
   content?: string;
   expanded: boolean;
   onToggle: () => void;
+  editButton?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-gray-700 bg-gray-900 overflow-hidden transition-all">
-      <button
-        onClick={onToggle}
-        className="flex w-full items-start gap-3 p-4 text-left hover:bg-gray-800/50 transition-colors"
-      >
-        <svg
-          className={`mt-0.5 h-4 w-4 shrink-0 text-gray-500 transition-transform ${expanded ? "rotate-90" : ""}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth={2}
-          stroke="currentColor"
+    <div className={`glass-card rounded-xl overflow-hidden transition-all ${expanded ? "border border-accent-gold/30" : ""}`}>
+      <div className="flex items-start">
+        <button
+          onClick={onToggle}
+          className="flex flex-1 items-start gap-3 p-4 text-left hover:bg-surface-tertiary/50 transition-colors"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M8.25 4.5l7.5 7.5-7.5 7.5"
-          />
-        </svg>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-sm text-gray-100">
-              {title}
-            </span>
-            {badges?.map((b, i) => (
-              <span
-                key={i}
-                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${b.classes}`}
-              >
-                {b.label}
+          <svg
+            className={`mt-0.5 h-4 w-4 shrink-0 text-text-muted transition-transform ${expanded ? "rotate-90" : ""}`}
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={2}
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M8.25 4.5l7.5 7.5-7.5 7.5"
+            />
+          </svg>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-semibold text-sm text-text-primary">
+                {title}
               </span>
-            ))}
+              {badges?.map((b, i) => (
+                <span
+                  key={i}
+                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${b.classes}`}
+                >
+                  {b.label}
+                </span>
+              ))}
+            </div>
+            {subtitle && (
+              <p className="mt-0.5 text-xs text-text-secondary line-clamp-2">
+                {subtitle}
+              </p>
+            )}
           </div>
-          {subtitle && (
-            <p className="mt-0.5 text-xs text-gray-400 line-clamp-2">
-              {subtitle}
-            </p>
-          )}
-        </div>
-      </button>
+        </button>
+        {editButton && (
+          <div className="p-4 shrink-0">
+            {editButton}
+          </div>
+        )}
+      </div>
       {expanded && content && (
-        <div className="border-t border-gray-800 bg-gray-950 p-4">
-          <pre className="whitespace-pre-wrap text-sm text-gray-300 font-mono leading-relaxed overflow-x-auto">
+        <div className="border-t border-border-primary bg-surface-primary p-4">
+          <pre className="whitespace-pre-wrap text-sm text-text-secondary font-mono leading-relaxed overflow-x-auto">
             {content}
           </pre>
         </div>
@@ -438,14 +460,14 @@ function McpServerCard({ server }: { server: McpServer }) {
       case "streamable-http":
         return "bg-purple-500/20 text-purple-300 border-purple-500/30";
       default:
-        return "bg-gray-500/20 text-gray-400 border-gray-500/30";
+        return "bg-surface-tertiary/50 text-text-secondary border-border-secondary";
     }
   })();
 
   return (
-    <div className="rounded-xl border border-gray-700 bg-gray-900 p-4 space-y-3">
+    <div className="glass-card rounded-xl p-4 space-y-3">
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="font-semibold text-sm text-gray-100">
+        <span className="font-semibold text-sm text-text-primary">
           {server.name}
         </span>
         <span
@@ -456,20 +478,20 @@ function McpServerCard({ server }: { server: McpServer }) {
       </div>
 
       <div>
-        <p className="text-xs text-gray-500 mb-1">Command</p>
-        <code className="text-sm text-gray-300 font-mono bg-gray-950 rounded px-2 py-1 inline-block">
+        <p className="text-xs text-text-muted mb-1">Command</p>
+        <code className="text-sm text-text-secondary font-mono bg-surface-primary rounded px-2 py-1 inline-block">
           {server.command}
         </code>
       </div>
 
       {server.args.length > 0 && (
         <div>
-          <p className="text-xs text-gray-500 mb-1">Args</p>
+          <p className="text-xs text-text-muted mb-1">Args</p>
           <div className="flex flex-wrap gap-1">
             {server.args.map((arg, i) => (
               <code
                 key={i}
-                className="text-xs text-gray-400 font-mono bg-gray-950 rounded px-1.5 py-0.5"
+                className="text-xs text-text-secondary font-mono bg-surface-primary rounded px-1.5 py-0.5"
               >
                 {arg}
               </code>
@@ -480,17 +502,17 @@ function McpServerCard({ server }: { server: McpServer }) {
 
       {server.env && Object.keys(server.env).length > 0 && (
         <div>
-          <p className="text-xs text-gray-500 mb-1">Environment Variables</p>
+          <p className="text-xs text-text-muted mb-1">Environment Variables</p>
           <div className="space-y-1">
             {Object.entries(server.env).map(([key, value]) => (
               <div key={key} className="flex items-center gap-2">
                 <code className="text-xs text-amber-300 font-mono">
                   {key}
                 </code>
-                <span className="text-gray-600">=</span>
+                <span className="text-text-muted">=</span>
                 <button
                   onClick={() => toggleReveal(key)}
-                  className="text-xs font-mono text-gray-400 hover:text-gray-200 transition-colors cursor-pointer"
+                  className="text-xs font-mono text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
                   title={
                     revealedVars.has(key) ? "Click to mask" : "Click to reveal"
                   }
@@ -503,6 +525,31 @@ function McpServerCard({ server }: { server: McpServer }) {
         </div>
       )}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Edit toggle button (reused across tabs)
+// ---------------------------------------------------------------------------
+
+function EditToggleButton({
+  editing,
+  onToggle,
+}: {
+  editing: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      onClick={onToggle}
+      className={`rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
+        editing
+          ? "border-accent-gold/50 bg-accent-gold/10 text-accent-gold hover:bg-accent-gold/20"
+          : "border-border-secondary px-3 py-1 text-xs font-medium text-text-secondary hover:border-border-secondary hover:text-text-primary"
+      }`}
+    >
+      {editing ? "Cancel" : "Edit"}
+    </button>
   );
 }
 
@@ -538,9 +585,9 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
           <span className="text-amber-400 text-lg mt-0.5">?</span>
           <div className="flex-1">
             <p className="text-sm font-medium text-amber-300">Orphaned reference</p>
-            <p className="text-xs text-gray-400 mt-1">
-              It appears Claude was launched in this directory but it has no <code className="text-gray-300">.claude/</code> directory,
-              no <code className="text-gray-300">CLAUDE.md</code>, no sessions on disk, and no artifacts.
+            <p className="text-xs text-text-secondary mt-1">
+              It appears Claude was launched in this directory but it has no <code className="text-text-primary">.claude/</code> directory,
+              no <code className="text-text-primary">CLAUDE.md</code>, no sessions on disk, and no artifacts.
               This is likely from a one-off session that was started and closed without any real work.
             </p>
             <button
@@ -562,17 +609,17 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
       )}
 
       {/* Project info */}
-      <div className="rounded-xl border border-gray-800 bg-gray-900 p-5 space-y-3">
-        <h3 className="text-sm font-semibold text-gray-300">Project Info</h3>
+      <div className="rounded-xl border border-border-primary bg-surface-secondary p-5 space-y-3">
+        <h3 className="text-sm font-semibold text-text-secondary">Project Info</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <p className="text-xs text-gray-500">Project Path</p>
-            <p className="text-sm text-gray-200 font-mono mt-0.5">
+            <p className="text-xs text-text-muted">Project Path</p>
+            <p className="text-sm text-text-primary font-mono mt-0.5">
               {instance.projectPath}
             </p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">Discovery Source</p>
+            <p className="text-xs text-text-muted">Discovery Source</p>
             <div className="mt-1">
               {(() => {
                 const badge = discoveryBadge(instance.discoverySource);
@@ -589,7 +636,7 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
         </div>
         {hasGit && (
           <div>
-            <p className="text-xs text-gray-500">Git Repository</p>
+            <p className="text-xs text-text-muted">Git Repository</p>
             <p className="text-sm text-blue-400 font-mono mt-0.5">
               {instance.projectPath}
             </p>
@@ -599,26 +646,26 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
 
       {/* Quick stats */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
-          <p className="text-sm font-medium text-gray-400">Skills</p>
+        <div className="glass-card rounded-xl p-5">
+          <p className="text-sm font-medium text-text-secondary">Skills</p>
           <p className="mt-1 text-2xl font-bold text-purple-400">
             {instance.skills.length}
           </p>
         </div>
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
-          <p className="text-sm font-medium text-gray-400">Agents</p>
+        <div className="glass-card rounded-xl p-5">
+          <p className="text-sm font-medium text-text-secondary">Agents</p>
           <p className="mt-1 text-2xl font-bold text-blue-400">
             {instance.agents.length}
           </p>
         </div>
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
-          <p className="text-sm font-medium text-gray-400">Commands</p>
+        <div className="glass-card rounded-xl p-5">
+          <p className="text-sm font-medium text-text-secondary">Commands</p>
           <p className="mt-1 text-2xl font-bold text-green-400">
             {instance.commands.length}
           </p>
         </div>
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
-          <p className="text-sm font-medium text-gray-400">Sessions</p>
+        <div className="glass-card rounded-xl p-5">
+          <p className="text-sm font-medium text-text-secondary">Sessions</p>
           <p className="mt-1 text-2xl font-bold text-amber-400">
             {instance.sessions.length}
           </p>
@@ -628,7 +675,7 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
       {/* Active Sessions Section */}
       {instance.activeSessions.length > 0 ? (
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-gray-300">Active Sessions</h3>
+          <h3 className="text-sm font-semibold text-text-secondary">Active Sessions</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {instance.activeSessions.map((session) => (
               <div
@@ -644,7 +691,7 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
                     {truncate(session.sessionId, 16)}
                   </span>
                 </div>
-                <div className="flex items-center gap-4 text-xs text-gray-400">
+                <div className="flex items-center gap-4 text-xs text-text-secondary">
                   <span>PID {session.pid}</span>
                   <span>{timeAgo(session.startedAt)}</span>
                 </div>
@@ -661,7 +708,7 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
                         `/instance/${encodeURIComponent(instance.id)}/sessions/${encodeURIComponent(session.sessionId)}`
                       )
                     }
-                    className="rounded-lg border border-gray-700 px-3 py-1.5 text-xs font-medium text-gray-400 hover:bg-gray-800 hover:border-gray-600 transition-colors"
+                    className="rounded-lg border border-border-secondary px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-tertiary hover:border-border-secondary transition-colors"
                   >
                     View Log
                   </button>
@@ -672,8 +719,8 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
         </div>
       ) : (
         /* Launch Session Section */
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-5 space-y-4">
-          <h3 className="text-sm font-semibold text-gray-300">Launch Session</h3>
+        <div className="rounded-xl border border-border-primary bg-surface-secondary p-5 space-y-4">
+          <h3 className="text-sm font-semibold text-text-secondary">Launch Session</h3>
           {launchState === "success" ? (
             <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-3">
               <p className="text-sm text-green-300">
@@ -685,7 +732,7 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
               <button
                 onClick={() => handleLaunch(false)}
                 disabled={launchState === "launching"}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50 transition-colors"
+                className="rounded-lg bg-accent-gold px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 disabled:opacity-50 transition-colors"
               >
                 {launchState === "launching" ? "Launching..." : "New Session"}
               </button>
@@ -693,14 +740,14 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
                 <button
                   onClick={() => handleLaunch(true)}
                   disabled={launchState === "launching"}
-                  className="rounded-lg border border-gray-700 px-4 py-2 text-sm font-medium text-gray-300 hover:border-gray-600 hover:text-gray-100 disabled:opacity-50 transition-colors"
+                  className="rounded-lg border border-border-secondary px-4 py-2 text-sm font-medium text-text-secondary hover:border-border-secondary hover:text-text-primary disabled:opacity-50 transition-colors"
                 >
                   {launchState === "launching" ? "Launching..." : "Resume Latest"}
                 </button>
               )}
             </div>
           )}
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-text-muted">
             Opens Claude Code in a new terminal window at this project's directory.
           </p>
         </div>
@@ -759,13 +806,13 @@ function SettingsJsonPanel({
   }
 
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-4">
+    <div className="rounded-xl border border-border-primary bg-surface-secondary p-4">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-gray-300">{label}</h3>
+        <h3 className="text-sm font-semibold text-text-secondary">{label}</h3>
         {!editing && (
           <button
             onClick={startEdit}
-            className="rounded-lg border border-gray-700 px-3 py-1 text-xs font-medium text-gray-400 hover:border-gray-600 hover:text-gray-200"
+            className="rounded-lg border border-border-secondary px-3 py-1 text-xs font-medium text-text-secondary hover:border-border-secondary hover:text-text-primary"
           >
             Edit
           </button>
@@ -780,7 +827,7 @@ function SettingsJsonPanel({
               setEditValue(e.target.value);
               setJsonError(null);
             }}
-            className="w-full h-64 rounded-lg bg-gray-950 border border-gray-800 p-4 text-sm font-mono text-gray-300 focus:border-blue-500 focus:outline-none resize-y"
+            className="w-full h-64 rounded-lg bg-surface-primary border border-border-primary p-4 text-sm font-mono text-text-secondary focus:border-accent-gold focus:outline-none resize-y"
             spellCheck={false}
           />
           {jsonError && (
@@ -790,13 +837,13 @@ function SettingsJsonPanel({
             <button
               onClick={handleSave}
               disabled={saving}
-              className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-50"
+              className="rounded-lg bg-accent-gold px-4 py-1.5 text-xs font-medium text-white hover:bg-amber-600 disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save"}
             </button>
             <button
               onClick={cancelEdit}
-              className="rounded-lg border border-gray-700 px-4 py-1.5 text-xs font-medium text-gray-400 hover:text-gray-200"
+              className="rounded-lg border border-border-secondary px-4 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary"
             >
               Cancel
             </button>
@@ -809,15 +856,15 @@ function SettingsJsonPanel({
         </div>
       ) : data && Object.keys(data).length > 0 ? (
         <pre
-          className="overflow-x-auto rounded-lg bg-gray-950 p-4 text-sm font-mono leading-relaxed border border-gray-800"
+          className="overflow-x-auto rounded-lg bg-surface-primary p-4 text-sm font-mono leading-relaxed border border-border-primary"
           dangerouslySetInnerHTML={{ __html: highlightJson(data) }}
         />
       ) : (
         <div className="py-4 text-center">
-          <p className="text-sm text-gray-500">No {label.toLowerCase()} configured</p>
+          <p className="text-sm text-text-muted">No {label.toLowerCase()} configured</p>
           <button
             onClick={startEdit}
-            className="mt-2 text-xs text-blue-400 hover:text-blue-300"
+            className="mt-2 text-xs text-accent-gold hover:text-amber-400"
           >
             Create settings
           </button>
@@ -835,15 +882,15 @@ function SettingsTab({ instance }: { instance: ClaudeInstance }) {
   return (
     <div className="space-y-4">
       {/* Settings sub-tabs */}
-      <div className="flex gap-1 rounded-lg bg-gray-900 p-1 border border-gray-800">
+      <div className="flex gap-1 rounded-lg bg-surface-secondary p-1 border border-border-primary">
         {(["shared", "local", "permissions"] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setSettingsTab(tab)}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
               settingsTab === tab
-                ? "bg-gray-700 text-white"
-                : "text-gray-400 hover:text-gray-200"
+                ? "bg-surface-tertiary text-text-primary"
+                : "text-text-secondary hover:text-text-primary"
             }`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -870,8 +917,8 @@ function SettingsTab({ instance }: { instance: ClaudeInstance }) {
       )}
 
       {settingsTab === "permissions" && (
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-4">
-          <h3 className="text-sm font-semibold text-gray-300 mb-3">
+        <div className="rounded-xl border border-border-primary bg-surface-secondary p-4">
+          <h3 className="text-sm font-semibold text-text-secondary mb-3">
             Merged Permissions
           </h3>
           {permissions.length > 0 ? (
@@ -886,7 +933,7 @@ function SettingsTab({ instance }: { instance: ClaudeInstance }) {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-500 py-4 text-center">
+            <p className="text-sm text-text-muted py-4 text-center">
               No permissions configured
             </p>
           )}
@@ -896,15 +943,45 @@ function SettingsTab({ instance }: { instance: ClaudeInstance }) {
   );
 }
 
-function SkillsTab({ instance }: { instance: ClaudeInstance }) {
+function SkillsTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefresh?: () => void }) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function startEditing(index: number) {
+    setEditingIndex(index);
+    setEditContent(instance.skills[index].content);
+    setExpandedIndex(index);
+  }
+
+  function cancelEditing() {
+    setEditingIndex(null);
+    setEditContent("");
+  }
+
+  async function handleSave() {
+    if (editingIndex === null) return;
+    const skill = instance.skills[editingIndex];
+    setSaving(true);
+    try {
+      await updateSkill(instance.id, skill.name, editContent);
+      setEditingIndex(null);
+      setEditContent("");
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   if (instance.skills.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="rounded-full bg-gray-800 p-4 mb-3">
+        <div className="rounded-full bg-surface-tertiary p-4 mb-3">
           <svg
-            className="h-8 w-8 text-gray-500"
+            className="h-8 w-8 text-text-muted"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}
@@ -917,8 +994,8 @@ function SkillsTab({ instance }: { instance: ClaudeInstance }) {
             />
           </svg>
         </div>
-        <p className="text-sm text-gray-400">No skills configured</p>
-        <p className="text-xs text-gray-600 mt-1">
+        <p className="text-sm text-text-secondary">No skills configured</p>
+        <p className="text-xs text-text-muted mt-1">
           Skills extend Claude's capabilities with custom prompts
         </p>
       </div>
@@ -928,36 +1005,83 @@ function SkillsTab({ instance }: { instance: ClaudeInstance }) {
   return (
     <div className="space-y-2">
       {instance.skills.map((skill, i) => (
-        <ExpandableCard
-          key={i}
-          title={skill.name}
-          subtitle={skill.description}
-          badges={[
-            {
-              label: skill.source,
-              classes: sourceBadgeClasses(skill.source),
-            },
-          ]}
-          content={skill.content}
-          expanded={expandedIndex === i}
-          onToggle={() =>
-            setExpandedIndex(expandedIndex === i ? null : i)
-          }
-        />
+        <div key={i}>
+          <ExpandableCard
+            title={skill.name}
+            subtitle={skill.description}
+            badges={[
+              {
+                label: skill.source,
+                classes: sourceBadgeClasses(skill.source),
+              },
+            ]}
+            content={editingIndex === i ? undefined : skill.content}
+            expanded={expandedIndex === i}
+            onToggle={() =>
+              setExpandedIndex(expandedIndex === i ? null : i)
+            }
+            editButton={
+              <EditToggleButton
+                editing={editingIndex === i}
+                onToggle={() => editingIndex === i ? cancelEditing() : startEditing(i)}
+              />
+            }
+          />
+          {editingIndex === i && expandedIndex === i && (
+            <div className="border border-accent-gold/20 border-t-0 rounded-b-xl bg-surface-primary p-4">
+              <MarkdownEditor
+                content={editContent}
+                onChange={setEditContent}
+                onSave={handleSave}
+                saving={saving}
+              />
+            </div>
+          )}
+        </div>
       ))}
     </div>
   );
 }
 
-function AgentsTab({ instance }: { instance: ClaudeInstance }) {
+function AgentsTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefresh?: () => void }) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function startEditing(index: number) {
+    setEditingIndex(index);
+    setEditContent(instance.agents[index].content);
+    setExpandedIndex(index);
+  }
+
+  function cancelEditing() {
+    setEditingIndex(null);
+    setEditContent("");
+  }
+
+  async function handleSave() {
+    if (editingIndex === null) return;
+    const agent = instance.agents[editingIndex];
+    setSaving(true);
+    try {
+      await updateAgent(instance.id, agent.name, editContent);
+      setEditingIndex(null);
+      setEditContent("");
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   if (instance.agents.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="rounded-full bg-gray-800 p-4 mb-3">
+        <div className="rounded-full bg-surface-tertiary p-4 mb-3">
           <svg
-            className="h-8 w-8 text-gray-500"
+            className="h-8 w-8 text-text-muted"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}
@@ -970,8 +1094,8 @@ function AgentsTab({ instance }: { instance: ClaudeInstance }) {
             />
           </svg>
         </div>
-        <p className="text-sm text-gray-400">No agents found</p>
-        <p className="text-xs text-gray-600 mt-1">
+        <p className="text-sm text-text-secondary">No agents found</p>
+        <p className="text-xs text-text-muted mt-1">
           Agents are specialized sub-agents for specific tasks
         </p>
       </div>
@@ -981,34 +1105,81 @@ function AgentsTab({ instance }: { instance: ClaudeInstance }) {
   return (
     <div className="space-y-2">
       {instance.agents.map((agent, i) => (
-        <ExpandableCard
-          key={i}
-          title={agent.title}
-          subtitle={agent.purpose}
-          badges={agent.skillsUsed.map((s) => ({
-            label: s,
-            classes: "bg-purple-500/20 text-purple-300 border-purple-500/30",
-          }))}
-          content={agent.content}
-          expanded={expandedIndex === i}
-          onToggle={() =>
-            setExpandedIndex(expandedIndex === i ? null : i)
-          }
-        />
+        <div key={i}>
+          <ExpandableCard
+            title={agent.title}
+            subtitle={agent.purpose}
+            badges={agent.skillsUsed.map((s) => ({
+              label: s,
+              classes: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+            }))}
+            content={editingIndex === i ? undefined : agent.content}
+            expanded={expandedIndex === i}
+            onToggle={() =>
+              setExpandedIndex(expandedIndex === i ? null : i)
+            }
+            editButton={
+              <EditToggleButton
+                editing={editingIndex === i}
+                onToggle={() => editingIndex === i ? cancelEditing() : startEditing(i)}
+              />
+            }
+          />
+          {editingIndex === i && expandedIndex === i && (
+            <div className="border border-accent-gold/20 border-t-0 rounded-b-xl bg-surface-primary p-4">
+              <MarkdownEditor
+                content={editContent}
+                onChange={setEditContent}
+                onSave={handleSave}
+                saving={saving}
+              />
+            </div>
+          )}
+        </div>
       ))}
     </div>
   );
 }
 
-function CommandsTab({ instance }: { instance: ClaudeInstance }) {
+function CommandsTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefresh?: () => void }) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function startEditing(index: number) {
+    setEditingIndex(index);
+    setEditContent(instance.commands[index].content);
+    setExpandedIndex(index);
+  }
+
+  function cancelEditing() {
+    setEditingIndex(null);
+    setEditContent("");
+  }
+
+  async function handleSave() {
+    if (editingIndex === null) return;
+    const cmd = instance.commands[editingIndex];
+    setSaving(true);
+    try {
+      await updateCommand(instance.id, cmd.name, editContent);
+      setEditingIndex(null);
+      setEditContent("");
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   if (instance.commands.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="rounded-full bg-gray-800 p-4 mb-3">
+        <div className="rounded-full bg-surface-tertiary p-4 mb-3">
           <svg
-            className="h-8 w-8 text-gray-500"
+            className="h-8 w-8 text-text-muted"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}
@@ -1021,8 +1192,8 @@ function CommandsTab({ instance }: { instance: ClaudeInstance }) {
             />
           </svg>
         </div>
-        <p className="text-sm text-gray-400">No commands configured</p>
-        <p className="text-xs text-gray-600 mt-1">
+        <p className="text-sm text-text-secondary">No commands configured</p>
+        <p className="text-xs text-text-muted mt-1">
           Commands are slash-invoked custom actions
         </p>
       </div>
@@ -1032,28 +1203,73 @@ function CommandsTab({ instance }: { instance: ClaudeInstance }) {
   return (
     <div className="space-y-2">
       {instance.commands.map((cmd, i) => (
-        <ExpandableCard
-          key={i}
-          title={cmd.slashName}
-          subtitle={cmd.description}
-          content={cmd.content}
-          expanded={expandedIndex === i}
-          onToggle={() =>
-            setExpandedIndex(expandedIndex === i ? null : i)
-          }
-        />
+        <div key={i}>
+          <ExpandableCard
+            title={cmd.slashName}
+            subtitle={cmd.description}
+            content={editingIndex === i ? undefined : cmd.content}
+            expanded={expandedIndex === i}
+            onToggle={() =>
+              setExpandedIndex(expandedIndex === i ? null : i)
+            }
+            editButton={
+              <EditToggleButton
+                editing={editingIndex === i}
+                onToggle={() => editingIndex === i ? cancelEditing() : startEditing(i)}
+              />
+            }
+          />
+          {editingIndex === i && expandedIndex === i && (
+            <div className="border border-accent-gold/20 border-t-0 rounded-b-xl bg-surface-primary p-4">
+              <MarkdownEditor
+                content={editContent}
+                onChange={setEditContent}
+                onSave={handleSave}
+                saving={saving}
+              />
+            </div>
+          )}
+        </div>
       ))}
     </div>
   );
 }
 
-function ClaudeMdTab({ instance }: { instance: ClaudeInstance }) {
-  if (!instance.claudeMd) {
+function ClaudeMdTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefresh?: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const [editContent, setEditContent] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function startEditing() {
+    setEditContent(instance.claudeMd ?? "");
+    setEditing(true);
+  }
+
+  function cancelEditing() {
+    setEditing(false);
+    setEditContent("");
+  }
+
+  async function handleSave() {
+    setSaving(true);
+    try {
+      await updateClaudeMd(instance.id, editContent);
+      setEditing(false);
+      setEditContent("");
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!instance.claudeMd && !editing) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="rounded-full bg-gray-800 p-4 mb-3">
+        <div className="rounded-full bg-surface-tertiary p-4 mb-3">
           <svg
-            className="h-8 w-8 text-gray-500"
+            className="h-8 w-8 text-text-muted"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}
@@ -1066,17 +1282,38 @@ function ClaudeMdTab({ instance }: { instance: ClaudeInstance }) {
             />
           </svg>
         </div>
-        <p className="text-sm text-gray-400">No CLAUDE.md file found</p>
-        <p className="text-xs text-gray-600 mt-1">
+        <p className="text-sm text-text-secondary">No CLAUDE.md file found</p>
+        <p className="text-xs text-text-muted mt-1">
           CLAUDE.md provides project context and instructions for Claude
         </p>
+        <button
+          onClick={startEditing}
+          className="mt-3 rounded-lg bg-accent-gold px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 transition-colors"
+        >
+          Create CLAUDE.md
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
-      {renderMarkdown(instance.claudeMd)}
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-text-secondary">CLAUDE.md</h3>
+        <EditToggleButton editing={editing} onToggle={() => editing ? cancelEditing() : startEditing()} />
+      </div>
+      {editing ? (
+        <MarkdownEditor
+          content={editContent}
+          onChange={setEditContent}
+          onSave={handleSave}
+          saving={saving}
+        />
+      ) : (
+        <div className="rounded-xl border border-border-primary bg-surface-secondary p-5">
+          {renderMarkdown(instance.claudeMd!)}
+        </div>
+      )}
     </div>
   );
 }
@@ -1085,9 +1322,9 @@ function McpTab({ instance }: { instance: ClaudeInstance }) {
   if (instance.mcpServers.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="rounded-full bg-gray-800 p-4 mb-3">
+        <div className="rounded-full bg-surface-tertiary p-4 mb-3">
           <svg
-            className="h-8 w-8 text-gray-500"
+            className="h-8 w-8 text-text-muted"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}
@@ -1100,8 +1337,8 @@ function McpTab({ instance }: { instance: ClaudeInstance }) {
             />
           </svg>
         </div>
-        <p className="text-sm text-gray-400">No MCP servers configured</p>
-        <p className="text-xs text-gray-600 mt-1">
+        <p className="text-sm text-text-secondary">No MCP servers configured</p>
+        <p className="text-xs text-text-muted mt-1">
           MCP servers extend Claude with external tool integrations
         </p>
       </div>
@@ -1117,13 +1354,41 @@ function McpTab({ instance }: { instance: ClaudeInstance }) {
   );
 }
 
-function MemoryTab({ instance }: { instance: ClaudeInstance }) {
-  if (!instance.memory) {
+function MemoryTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefresh?: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const [editContent, setEditContent] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function startEditing() {
+    setEditContent(instance.memory ?? "");
+    setEditing(true);
+  }
+
+  function cancelEditing() {
+    setEditing(false);
+    setEditContent("");
+  }
+
+  async function handleSave() {
+    setSaving(true);
+    try {
+      await updateMemory(instance.id, editContent);
+      setEditing(false);
+      setEditContent("");
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!instance.memory && !editing) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="rounded-full bg-gray-800 p-4 mb-3">
+        <div className="rounded-full bg-surface-tertiary p-4 mb-3">
           <svg
-            className="h-8 w-8 text-gray-500"
+            className="h-8 w-8 text-text-muted"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}
@@ -1136,17 +1401,38 @@ function MemoryTab({ instance }: { instance: ClaudeInstance }) {
             />
           </svg>
         </div>
-        <p className="text-sm text-gray-400">No memory file found</p>
-        <p className="text-xs text-gray-600 mt-1">
+        <p className="text-sm text-text-secondary">No memory file found</p>
+        <p className="text-xs text-text-muted mt-1">
           MEMORY.md stores persistent learnings across sessions
         </p>
+        <button
+          onClick={startEditing}
+          className="mt-3 rounded-lg bg-accent-gold px-4 py-2 text-sm font-medium text-white hover:bg-amber-600 transition-colors"
+        >
+          Create Memory
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
-      {renderMarkdown(instance.memory)}
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-text-secondary">MEMORY.md</h3>
+        <EditToggleButton editing={editing} onToggle={() => editing ? cancelEditing() : startEditing()} />
+      </div>
+      {editing ? (
+        <MarkdownEditor
+          content={editContent}
+          onChange={setEditContent}
+          onSave={handleSave}
+          saving={saving}
+        />
+      ) : (
+        <div className="rounded-xl border border-border-primary bg-surface-secondary p-5">
+          {renderMarkdown(instance.memory!)}
+        </div>
+      )}
     </div>
   );
 }
@@ -1170,9 +1456,9 @@ function SessionsTab({
   if (sortedSessions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="rounded-full bg-gray-800 p-4 mb-3">
+        <div className="rounded-full bg-surface-tertiary p-4 mb-3">
           <svg
-            className="h-8 w-8 text-gray-500"
+            className="h-8 w-8 text-text-muted"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}
@@ -1185,8 +1471,8 @@ function SessionsTab({
             />
           </svg>
         </div>
-        <p className="text-sm text-gray-400">No sessions recorded</p>
-        <p className="text-xs text-gray-600 mt-1">
+        <p className="text-sm text-text-secondary">No sessions recorded</p>
+        <p className="text-xs text-text-muted mt-1">
           Sessions will appear here after Claude is used in this project
         </p>
       </div>
@@ -1213,7 +1499,7 @@ function SessionsTab({
                 `/instance/${instanceId}/sessions/${session.sessionId}`,
               )
             }
-            className="flex w-full items-center gap-4 rounded-xl border border-gray-700 bg-gray-900 px-4 py-3 text-left transition-colors hover:border-gray-600 hover:bg-gray-800/70"
+            className="flex w-full items-center gap-4 rounded-xl border border-border-secondary bg-surface-secondary px-4 py-3 text-left transition-colors hover:border-border-secondary hover:bg-surface-tertiary/70"
           >
             {/* Active indicator */}
             <span className="flex h-2.5 w-2.5 shrink-0">
@@ -1223,14 +1509,14 @@ function SessionsTab({
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
                 </span>
               ) : (
-                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-gray-600" />
+                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-text-muted" />
               )}
             </span>
 
             {/* Session ID + prompt */}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium font-mono text-gray-200">
+                <span className="text-sm font-medium font-mono text-text-primary">
                   {truncate(session.sessionId, 12)}
                 </span>
                 {session.isSidechain && (
@@ -1239,7 +1525,7 @@ function SessionsTab({
                   </span>
                 )}
                 {session.gitBranch && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-gray-600 bg-gray-800 px-1.5 py-0.5 text-[10px] font-mono text-gray-400">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border-secondary bg-surface-tertiary px-1.5 py-0.5 text-[10px] font-mono text-text-secondary">
                     <svg
                       className="h-2.5 w-2.5"
                       fill="none"
@@ -1258,7 +1544,7 @@ function SessionsTab({
                 )}
               </div>
               {session.firstPrompt && (
-                <p className="mt-0.5 text-xs text-gray-400 line-clamp-1">
+                <p className="mt-0.5 text-xs text-text-secondary line-clamp-1">
                   {truncate(session.firstPrompt, 80)}
                 </p>
               )}
@@ -1267,10 +1553,10 @@ function SessionsTab({
             {/* Message count */}
             {session.messageCount !== undefined && (
               <div className="text-right shrink-0">
-                <p className="text-[10px] text-gray-500 uppercase tracking-wider">
+                <p className="text-[10px] text-text-muted uppercase tracking-wider">
                   Messages
                 </p>
-                <p className="text-xs font-mono text-gray-400">
+                <p className="text-xs font-mono text-text-secondary">
                   {session.messageCount}
                 </p>
               </div>
@@ -1278,25 +1564,25 @@ function SessionsTab({
 
             {/* Dates */}
             <div className="text-right shrink-0 hidden sm:block">
-              <p className="text-[10px] text-gray-500 uppercase tracking-wider">
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">
                 Modified
               </p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-text-secondary">
                 {timeAgo(session.modified)}
               </p>
             </div>
             <div className="text-right shrink-0 hidden md:block">
-              <p className="text-[10px] text-gray-500 uppercase tracking-wider">
+              <p className="text-[10px] text-text-muted uppercase tracking-wider">
                 Created
               </p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-text-secondary">
                 {formatDate(session.created)}
               </p>
             </div>
 
             {/* Chevron */}
             <svg
-              className="h-4 w-4 shrink-0 text-gray-600"
+              className="h-4 w-4 shrink-0 text-text-muted"
               fill="none"
               viewBox="0 0 24 24"
               strokeWidth={2}
@@ -1326,6 +1612,9 @@ export default function InstanceDetail() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabName>("Overview");
 
+  // useTheme is imported but consumed by MarkdownEditor children — keep available
+  useTheme();
+
   const fetchData = useCallback(async (silent = false) => {
     if (!id) return;
     try {
@@ -1346,6 +1635,10 @@ export default function InstanceDetail() {
     }
   }, [id]);
 
+  const handleRefresh = useCallback(() => {
+    fetchData(true);
+  }, [fetchData]);
+
   useEffect(() => {
     fetchData();
   }, [fetchData]);
@@ -1356,7 +1649,7 @@ export default function InstanceDetail() {
   // Error
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-950 p-6">
+      <div className="min-h-screen bg-surface-primary p-6">
         <div className="mx-auto max-w-4xl">
           <div className="flex flex-col items-center justify-center py-20">
             <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-8 text-center">
@@ -1376,7 +1669,7 @@ export default function InstanceDetail() {
               <h2 className="text-lg font-semibold text-red-400">
                 Failed to load instance
               </h2>
-              <p className="mt-2 text-sm text-gray-400">{error}</p>
+              <p className="mt-2 text-sm text-text-secondary">{error}</p>
               <div className="mt-4 flex items-center justify-center gap-3">
                 <button
                   onClick={() => fetchData()}
@@ -1386,7 +1679,7 @@ export default function InstanceDetail() {
                 </button>
                 <Link
                   to="/"
-                  className="rounded-lg bg-gray-800 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition-colors"
+                  className="rounded-lg bg-surface-tertiary px-4 py-2 text-sm text-text-secondary hover:bg-surface-secondary transition-colors"
                 >
                   Back to Dashboard
                 </Link>
@@ -1405,13 +1698,13 @@ export default function InstanceDetail() {
     instance.activeSessions?.some((s) => s.isAlive) ?? false;
 
   return (
-    <div className="min-h-screen bg-gray-950">
+    <div className="min-h-screen bg-surface-primary">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         {/* ---- Header ---- */}
         <div className="flex items-center gap-3 mb-6">
           <Link
             to="/"
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-800 hover:text-gray-200 transition-colors"
+            className="rounded-lg p-2 text-text-secondary hover:bg-surface-tertiary hover:text-text-primary transition-colors"
             title="Back to Dashboard"
           >
             <svg
@@ -1430,7 +1723,7 @@ export default function InstanceDetail() {
           </Link>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-white truncate">
+              <h1 className="text-2xl font-bold text-text-primary truncate">
                 {instance.name}
               </h1>
               <span
@@ -1446,7 +1739,7 @@ export default function InstanceDetail() {
               )}
             </div>
             <p
-              className="mt-0.5 text-sm text-gray-400 font-mono truncate"
+              className="mt-0.5 text-sm text-text-secondary font-mono truncate"
               title={instance.projectPath}
             >
               {instance.projectPath}
@@ -1456,20 +1749,20 @@ export default function InstanceDetail() {
 
         {/* ---- Tab Bar ---- */}
         <div className="mb-6 -mx-4 px-4 overflow-x-auto scrollbar-none">
-          <div className="flex gap-1 min-w-max border-b border-gray-800">
+          <div className="flex gap-1 min-w-max border-b border-border-primary">
             {TABS.map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`relative px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
                   activeTab === tab
-                    ? "text-white"
-                    : "text-gray-400 hover:text-gray-200"
+                    ? "text-text-primary"
+                    : "text-text-secondary hover:text-text-primary"
                 }`}
               >
                 {tab}
                 {activeTab === tab && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full" />
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent-gold rounded-full" />
                 )}
               </button>
             ))}
@@ -1480,12 +1773,12 @@ export default function InstanceDetail() {
         <div className="pb-12">
           {activeTab === "Overview" && <OverviewTab instance={instance} onRefresh={fetchData} />}
           {activeTab === "Settings" && <SettingsTab instance={instance} />}
-          {activeTab === "Skills" && <SkillsTab instance={instance} />}
-          {activeTab === "Agents" && <AgentsTab instance={instance} />}
-          {activeTab === "Commands" && <CommandsTab instance={instance} />}
-          {activeTab === "CLAUDE.md" && <ClaudeMdTab instance={instance} />}
+          {activeTab === "Skills" && <SkillsTab instance={instance} onRefresh={handleRefresh} />}
+          {activeTab === "Agents" && <AgentsTab instance={instance} onRefresh={handleRefresh} />}
+          {activeTab === "Commands" && <CommandsTab instance={instance} onRefresh={handleRefresh} />}
+          {activeTab === "CLAUDE.md" && <ClaudeMdTab instance={instance} onRefresh={handleRefresh} />}
           {activeTab === "MCP" && <McpTab instance={instance} />}
-          {activeTab === "Memory" && <MemoryTab instance={instance} />}
+          {activeTab === "Memory" && <MemoryTab instance={instance} onRefresh={handleRefresh} />}
           {activeTab === "Sessions" && (
             <SessionsTab instance={instance} instanceId={id!} />
           )}

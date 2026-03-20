@@ -23,14 +23,11 @@ export default function CollapsibleSection({
     if (isOpen) {
       const contentHeight = contentRef.current.scrollHeight;
       setHeight(contentHeight);
-      // After transition, remove fixed height so content can resize naturally
       const timer = setTimeout(() => setHeight(undefined), 200);
       return () => clearTimeout(timer);
     } else {
-      // Set current height first to enable transition from a specific value
       const contentHeight = contentRef.current.scrollHeight;
       setHeight(contentHeight);
-      // Then on next frame, set to 0 to trigger transition
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setHeight(0);
@@ -40,16 +37,16 @@ export default function CollapsibleSection({
   }, [isOpen]);
 
   return (
-    <div className="border border-gray-700 rounded-lg overflow-hidden">
+    <div className="border border-border-secondary rounded-lg overflow-hidden">
       {/* Header */}
       <button
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center justify-between w-full px-4 py-3 bg-gray-800/50 hover:bg-gray-800 transition-colors text-left"
+        className="flex items-center justify-between w-full px-4 py-3 bg-surface-tertiary/50 hover:bg-surface-tertiary transition-colors text-left"
       >
         <div className="flex items-center gap-2">
           {/* Chevron */}
           <svg
-            className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${
+            className={`w-4 h-4 text-text-secondary transition-transform duration-200 ${
               isOpen ? 'rotate-90' : 'rotate-0'
             }`}
             fill="none"
@@ -60,7 +57,7 @@ export default function CollapsibleSection({
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
           </svg>
 
-          <span className="text-sm font-medium text-gray-200">{title}</span>
+          <span className="text-sm font-medium text-text-primary">{title}</span>
 
           {badge && <span className="ml-1">{badge}</span>}
         </div>

@@ -17,10 +17,10 @@ interface StatCardProps {
   color?: string;
 }
 
-function StatCard({ label, value, color = "text-white" }: StatCardProps) {
+function StatCard({ label, value, color = "text-text-primary" }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
-      <p className="text-sm font-medium text-gray-400">{label}</p>
+    <div className="glass-card rounded-xl p-5 gold-border-top">
+      <p className="text-sm font-medium text-text-secondary">{label}</p>
       <p className={`mt-1 text-2xl font-bold ${color}`}>{value}</p>
     </div>
   );
@@ -30,7 +30,7 @@ function StatCard({ label, value, color = "text-white" }: StatCardProps) {
 
 function StatCardSkeleton() {
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
+    <div className="rounded-xl border border-border-primary bg-surface-secondary p-5">
       <div className="skeleton h-4 w-24 mb-2" />
       <div className="skeleton h-8 w-16" />
     </div>
@@ -39,7 +39,7 @@ function StatCardSkeleton() {
 
 function InstanceCardSkeleton() {
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
+    <div className="rounded-xl border border-border-primary bg-surface-secondary p-5">
       <div className="skeleton h-5 w-36 mb-2" />
       <div className="skeleton h-3 w-48 mb-4" />
       <div className="flex gap-2 mb-3">
@@ -110,10 +110,10 @@ export default function Dashboard() {
           <h2 className="text-lg font-semibold text-red-400">
             Failed to load dashboard
           </h2>
-          <p className="mt-2 text-sm text-gray-400">{error}</p>
+          <p className="mt-2 text-sm text-text-secondary">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-4 rounded-lg bg-gray-800 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700"
+            className="mt-4 rounded-lg bg-surface-tertiary px-4 py-2 text-sm text-text-secondary hover:bg-surface-secondary"
           >
             Retry
           </button>
@@ -126,8 +126,8 @@ export default function Dashboard() {
     <div className="space-y-6">
       {/* Page title */}
       <div>
-        <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-        <p className="mt-1 text-sm text-gray-400">
+        <h1 className="text-2xl font-bold text-text-primary">Dashboard</h1>
+        <p className="mt-1 text-sm text-text-secondary">
           Overview of all Claude Code instances
         </p>
       </div>
@@ -175,7 +175,7 @@ export default function Dashboard() {
 
       {/* Instance grid */}
       <div>
-        <h2 className="mb-4 text-lg font-semibold text-gray-200">
+        <h2 className="mb-4 text-lg font-semibold text-text-primary">
           Instances
         </h2>
 
@@ -186,18 +186,24 @@ export default function Dashboard() {
             ))}
           </div>
         ) : instances.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-gray-800 bg-gray-900 py-16">
-            <p className="text-lg font-medium text-gray-400">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-border-primary bg-surface-secondary py-16">
+            <p className="text-lg font-medium text-text-secondary">
               No instances found
             </p>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-text-muted">
               Click "Rescan" to discover Claude Code instances on this machine
             </p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {sortedInstances.map((instance) => (
-              <InstanceCard key={instance.id} instance={instance} />
+            {sortedInstances.map((instance, i) => (
+              <div
+                key={instance.id}
+                className="animate-card-enter"
+                style={{ animationDelay: `${i * 50}ms` }}
+              >
+                <InstanceCard instance={instance} />
+              </div>
             ))}
           </div>
         )}

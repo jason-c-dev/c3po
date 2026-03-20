@@ -28,7 +28,6 @@ function findInstanceForSession(
   session: ActiveSession,
   instances: ClaudeInstance[],
 ): ClaudeInstance | undefined {
-  // Match by cwd being within an instance's projectPath — prefer the longest (most specific) match
   let best: ClaudeInstance | undefined;
   for (const inst of instances) {
     if (
@@ -44,9 +43,7 @@ function findInstanceForSession(
 }
 
 function projectNameFromCwd(cwd: string): string {
-  // Extract a readable project name from the cwd path
   const parts = cwd.split("/");
-  // Walk backwards to find a meaningful directory name (skip .claude, skills, etc.)
   for (let i = parts.length - 1; i >= 0; i--) {
     if (parts[i] && !parts[i].startsWith(".")) return parts[i];
   }
@@ -71,13 +68,13 @@ export default function ActiveSessions({
   }
 
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-5">
+    <div className="glass-card rounded-xl p-5 shadow-[0_0_15px_rgba(34,197,94,0.08)]">
       <div className="mb-4 flex items-center gap-2">
         <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
         </span>
-        <h2 className="text-sm font-semibold text-gray-200">
+        <h2 className="text-sm font-semibold text-text-primary">
           Active Sessions
         </h2>
         <span className="rounded-full bg-green-500/10 px-2 py-0.5 text-xs font-medium text-green-400">
@@ -100,9 +97,9 @@ export default function ActiveSessions({
                   navigate(`/instance/${matchedInstance.id}`);
                 }
               }}
-              className={`flex w-full items-center gap-4 rounded-lg border border-gray-800 bg-gray-800/40 px-4 py-3 text-left transition-colors ${
+              className={`flex w-full items-center gap-4 rounded-lg border border-border-primary bg-surface-tertiary/40 px-4 py-3 text-left transition-colors ${
                 matchedInstance
-                  ? "cursor-pointer hover:border-gray-700 hover:bg-gray-800/70"
+                  ? "cursor-pointer hover:border-border-secondary hover:bg-surface-tertiary/70"
                   : "cursor-default"
               }`}
             >
@@ -114,24 +111,24 @@ export default function ActiveSessions({
 
               {/* Session info */}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-gray-200">
+                <p className="truncate text-sm font-medium text-text-primary">
                   {displayName}
                 </p>
-                <p className="truncate text-xs text-gray-500">{session.cwd}</p>
+                <p className="truncate text-xs text-text-muted">{session.cwd}</p>
               </div>
 
               {/* PID */}
               <div className="text-right">
-                <p className="text-xs text-gray-500">PID</p>
-                <p className="text-xs font-mono text-gray-400">
+                <p className="text-xs text-text-muted">PID</p>
+                <p className="text-xs font-mono text-text-secondary">
                   {session.pid}
                 </p>
               </div>
 
               {/* Duration */}
               <div className="text-right">
-                <p className="text-xs text-gray-500">Duration</p>
-                <p className="text-xs font-mono text-gray-400">
+                <p className="text-xs text-text-muted">Duration</p>
+                <p className="text-xs font-mono text-text-secondary">
                   {formatDuration(session.startedAt)}
                 </p>
               </div>

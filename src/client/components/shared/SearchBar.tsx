@@ -26,7 +26,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Search...' }
       {/* Search icon */}
       <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
         <svg
-          className="w-4 h-4 text-gray-500"
+          className="w-4 h-4 text-text-muted"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -47,7 +47,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Search...' }
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-10 pr-20 py-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-200 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+        className="w-full pl-10 pr-20 py-2 bg-surface-tertiary border border-border-secondary rounded-lg text-text-primary text-sm placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent-gold focus:border-transparent transition-colors"
       />
 
       {/* Right side: clear button + shortcut hint */}
@@ -55,7 +55,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Search...' }
         {value && (
           <button
             onClick={() => onChange('')}
-            className="p-0.5 text-gray-500 hover:text-gray-300 transition-colors"
+            className="p-0.5 text-text-muted hover:text-text-secondary transition-colors"
             aria-label="Clear search"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -64,7 +64,7 @@ export default function SearchBar({ value, onChange, placeholder = 'Search...' }
           </button>
         )}
         {!value && (
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-gray-500 bg-gray-700 border border-gray-600 rounded">
+          <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-medium text-text-muted bg-surface-secondary border border-border-secondary rounded">
             {navigator.platform?.includes('Mac') ? '⌘' : 'Ctrl'}K
           </kbd>
         )}

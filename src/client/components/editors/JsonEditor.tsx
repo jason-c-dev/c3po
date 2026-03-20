@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import Editor from '@monaco-editor/react';
+import { useTheme } from '../../contexts/ThemeContext';
 
 interface JsonEditorProps {
   value: string;
@@ -10,6 +11,7 @@ interface JsonEditorProps {
 }
 
 export default function JsonEditor({ value, onChange, onSave, saving, error }: JsonEditorProps) {
+  const { resolvedTheme } = useTheme();
   const [readOnly, setReadOnly] = useState(false);
 
   const handleEditorChange = useCallback(
@@ -37,23 +39,23 @@ export default function JsonEditor({ value, onChange, onSave, saving, error }: J
     <div className="flex flex-col gap-3" onKeyDown={handleKeyDown}>
       {/* Toolbar */}
       <div className="flex items-center justify-between">
-        <label className="flex items-center gap-2 text-sm text-gray-400 select-none cursor-pointer">
+        <label className="flex items-center gap-2 text-sm text-text-secondary select-none cursor-pointer">
           <input
             type="checkbox"
             checked={readOnly}
             onChange={(e) => setReadOnly(e.target.checked)}
-            className="rounded border-gray-600 bg-gray-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-0"
+            className="rounded border-border-secondary bg-surface-tertiary text-accent-gold focus:ring-accent-gold focus:ring-offset-0"
           />
           Read-only
         </label>
       </div>
 
       {/* Editor */}
-      <div className="rounded-lg overflow-hidden border border-gray-700">
+      <div className="rounded-lg overflow-hidden border border-border-secondary">
         <Editor
           height="400px"
           language="json"
-          theme="vs-dark"
+          theme={resolvedTheme === 'dark' ? 'vs-dark' : 'light'}
           value={value}
           onChange={handleEditorChange}
           options={{
@@ -90,7 +92,7 @@ export default function JsonEditor({ value, onChange, onSave, saving, error }: J
         <button
           onClick={onSave}
           disabled={saving || readOnly}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-600/50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-accent-gold hover:bg-amber-600 disabled:bg-accent-gold/50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
         >
           {saving && (
             <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">

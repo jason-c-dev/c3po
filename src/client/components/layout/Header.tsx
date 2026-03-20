@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { getActiveSessions, discoverInstances, type ActiveSession } from "../../api/client";
+import { useTheme } from "../../contexts/ThemeContext";
 
 // ---- Icon helpers ---------------------------------------------------------
 
@@ -40,11 +41,28 @@ function RefreshIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
+function SunIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+    </svg>
+  );
+}
+
+function MoonIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+    </svg>
+  );
+}
+
 // ---- Breadcrumb builder ---------------------------------------------------
 
 function buildBreadcrumb(pathname: string): string[] {
   if (pathname === "/") return ["Dashboard"];
   if (pathname === "/global/stats") return ["Global Stats"];
+  if (pathname === "/graph") return ["Graph"];
   const segments = pathname.split("/").filter(Boolean);
   const crumbs: string[] = [];
   if (segments[0] === "instance") {
@@ -62,6 +80,7 @@ function buildBreadcrumb(pathname: string): string[] {
 
 export default function Header() {
   const location = useLocation();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const [activeSessions, setActiveSessions] = useState<ActiveSession[]>([]);
   const [scanning, setScanning] = useState(false);
 
@@ -94,17 +113,17 @@ export default function Header() {
   const breadcrumb = buildBreadcrumb(location.pathname);
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-gray-800 bg-gray-900/50 px-6 backdrop-blur-sm">
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border-primary bg-surface-secondary/50 px-6 backdrop-blur-sm">
       {/* Left: Breadcrumb */}
       <div className="flex items-center gap-2 text-sm">
         {breadcrumb.map((crumb, i) => (
           <span key={i} className="flex items-center gap-2">
-            {i > 0 && <span className="text-gray-600">/</span>}
+            {i > 0 && <span className="text-text-muted">/</span>}
             <span
               className={
                 i === breadcrumb.length - 1
-                  ? "font-medium text-gray-100"
-                  : "text-gray-400"
+                  ? "font-medium text-text-primary"
+                  : "text-text-secondary"
               }
             >
               {crumb}
@@ -117,16 +136,25 @@ export default function Header() {
       <div className="flex items-center gap-3">
         {/* Search */}
         <div className="relative">
-          <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+          <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <input
             type="text"
             placeholder="Search..."
-            className="h-8 w-56 rounded-lg border border-gray-700 bg-gray-800 pl-9 pr-12 text-sm text-gray-300 placeholder-gray-500 outline-none transition-colors focus:border-gray-600 focus:ring-1 focus:ring-gray-600"
+            className="h-8 w-56 rounded-lg border border-border-secondary bg-surface-tertiary pl-9 pr-12 text-sm text-text-secondary placeholder-text-muted outline-none transition-colors focus:border-accent-gold focus:ring-1 focus:ring-accent-gold"
           />
-          <kbd className="absolute right-2 top-1/2 -translate-y-1/2 rounded border border-gray-700 bg-gray-800 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
+          <kbd className="absolute right-2 top-1/2 -translate-y-1/2 rounded border border-border-secondary bg-surface-tertiary px-1.5 py-0.5 text-[10px] font-medium text-text-muted">
             ⌘K
           </kbd>
         </div>
+
+        {/* Theme toggle */}
+        <button
+          onClick={toggleTheme}
+          className="rounded-lg p-2 text-text-secondary transition-colors hover:bg-surface-tertiary hover:text-accent-gold"
+          title={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} mode`}
+        >
+          {resolvedTheme === "dark" ? <SunIcon /> : <MoonIcon />}
+        </button>
 
         {/* Active sessions badge */}
         {activeSessions.length > 0 && (
@@ -143,7 +171,7 @@ export default function Header() {
         <button
           onClick={handleRescan}
           disabled={scanning}
-          className="flex items-center gap-1.5 rounded-lg border border-gray-700 px-3 py-1.5 text-xs font-medium text-gray-400 transition-colors hover:border-gray-600 hover:text-gray-200 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-lg border border-border-secondary px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-accent-gold/50 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
           title="Rescan instances"
         >
           <RefreshIcon

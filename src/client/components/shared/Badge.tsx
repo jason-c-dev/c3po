@@ -12,7 +12,7 @@ const colorClasses: Record<NonNullable<BadgeProps['color']>, string> = {
   purple: 'bg-purple-900/50 text-purple-300 border-purple-800',
   amber: 'bg-amber-900/50 text-amber-300 border-amber-800',
   red: 'bg-red-900/50 text-red-300 border-red-800',
-  gray: 'bg-gray-800 text-gray-300 border-gray-700',
+  gray: 'bg-surface-tertiary text-text-secondary border-border-secondary',
 };
 
 const sizeClasses: Record<NonNullable<BadgeProps['size']>, string> = {
