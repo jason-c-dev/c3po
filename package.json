@@ -1,0 +1,47 @@
+{
+  "name": "c3po",
+  "version": "0.1.0",
+  "description": "C3PO — Claude Control Center: Project Observatory. A local dashboard for managing Claude Code projects, sessions, and configuration.",
+  "type": "module",
+  "bin": {
+    "c3po": "./dist/bin/c3.js",
+    "claude-control-center": "./dist/bin/c3.js"
+  },
+  "scripts": {
+    "dev": "concurrently \"tsx watch src/server/index.ts\" \"vite --config vite.config.ts\"",
+    "build": "tsc -p tsconfig.server.json && vite build --config vite.config.ts",
+    "start": "node dist/bin/c3.js",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "cors": "^2.8.5",
+    "gray-matter": "^4.0.3",
+    "open": "^10.1.0",
+    "chokidar": "^4.0.3",
+    "glob": "^11.0.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.4.0",
+    "@monaco-editor/react": "^4.7.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "recharts": "^2.15.3",
+    "fuse.js": "^7.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "@types/node": "^22.13.10",
+    "@types/express": "^5.0.2",
+    "@types/cors": "^2.8.17",
+    "@types/react": "^19.0.12",
+    "@types/react-dom": "^19.0.4",
+    "vite": "^6.2.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.1.1",
+    "@tailwindcss/vite": "^4.1.1",
+    "tsx": "^4.19.3",
+    "esbuild": "^0.25.1",
+    "concurrently": "^9.1.2"
+  }
+}
