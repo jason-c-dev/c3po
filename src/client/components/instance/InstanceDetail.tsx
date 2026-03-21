@@ -560,7 +560,6 @@ function EditToggleButton({
 // ---------------------------------------------------------------------------
 
 function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefresh?: (silent?: boolean) => void }) {
-  const hasGit = instance.projectPath && !instance.projectPath.startsWith("~");
   const navigate = useNavigate();
   const [launchState, setLaunchState] = useState<"idle" | "launching" | "success">("idle");
 
@@ -636,14 +635,6 @@ function OverviewTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
             </div>
           </div>
         </div>
-        {hasGit && (
-          <div>
-            <p className="text-xs text-text-muted">Git Repository</p>
-            <p className="text-sm text-blue-400 font-mono mt-0.5">
-              {instance.projectPath}
-            </p>
-          </div>
-        )}
       </div>
 
       {/* Quick stats */}

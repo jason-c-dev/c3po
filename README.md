@@ -2,6 +2,17 @@
 
 A standalone web dashboard that discovers every Claude Code instance on your machine and gives you a single place to browse their configuration, sessions, and usage stats.
 
+<table>
+  <tr>
+    <td><img src="docs/dashboard.png" alt="Dashboard" width="100%"></td>
+    <td><img src="docs/projectoverview.png" alt="Project Overview" width="100%"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/editclaudemd.png" alt="Edit CLAUDE.md" width="100%"></td>
+    <td><img src="docs/globalstats.png" alt="Global Stats" width="100%"></td>
+  </tr>
+</table>
+
 ## The problem
 
 If you use Claude Code across multiple projects, configuration sprawls fast. Skills, agents, custom commands, MCP servers, permissions, CLAUDE.md system prompts, session history — all scattered across dozens of `.claude/` directories and `~/.claude/`. There's no way to see what you've got, compare configurations across projects, or quickly find that skill you wrote three weeks ago.

@@ -1,42 +1,22 @@
-import { useEffect, useState, useCallback } from "react";
-import { useLocation } from "react-router-dom";
-import { getActiveSessions, discoverInstances, type ActiveSession } from "../../api/client";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { getActiveSessions, getInstances, discoverInstances, type ActiveSession, type ClaudeInstance } from "../../api/client";
 import { useTheme } from "../../contexts/ThemeContext";
 
 // ---- Icon helpers ---------------------------------------------------------
 
 function SearchIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.5}
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-      />
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
     </svg>
   );
 }
 
 function RefreshIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      strokeWidth={1.5}
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182M20.016 4.356v4.992"
-      />
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182M20.016 4.356v4.992" />
     </svg>
   );
 }
@@ -80,9 +60,18 @@ function buildBreadcrumb(pathname: string): string[] {
 
 export default function Header() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { resolvedTheme, toggleTheme } = useTheme();
   const [activeSessions, setActiveSessions] = useState<ActiveSession[]>([]);
   const [scanning, setScanning] = useState(false);
+
+  // Search state
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [instances, setInstances] = useState<ClaudeInstance[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const fetchActiveSessions = useCallback(async () => {
     try {
@@ -98,6 +87,83 @@ export default function Header() {
     const interval = setInterval(fetchActiveSessions, 15_000);
     return () => clearInterval(interval);
   }, [fetchActiveSessions]);
+
+  // Fetch instances for search
+  useEffect(() => {
+    getInstances().then(setInstances).catch(() => {});
+  }, []);
+
+  // Cmd+K to focus search
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setSearchOpen(true);
+      }
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setSearchQuery("");
+        inputRef.current?.blur();
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, []);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    if (!searchOpen) return;
+    const handler = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node) &&
+          inputRef.current && !inputRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [searchOpen]);
+
+  // Filter instances
+  const filtered = searchQuery.trim()
+    ? instances.filter((inst) => {
+        const q = searchQuery.toLowerCase();
+        return inst.name.toLowerCase().includes(q) ||
+               inst.projectPath.toLowerCase().includes(q);
+      })
+    : [];
+
+  // Reset selection when results change
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [searchQuery]);
+
+  function handleSearchKeyDown(e: React.KeyboardEvent) {
+    if (!searchOpen || filtered.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedIndex((i) => Math.min(i + 1, filtered.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedIndex((i) => Math.max(i - 1, 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const inst = filtered[selectedIndex];
+      if (inst) {
+        navigate(`/instance/${inst.id}`);
+        setSearchOpen(false);
+        setSearchQuery("");
+        inputRef.current?.blur();
+      }
+    }
+  }
+
+  function selectInstance(inst: ClaudeInstance) {
+    navigate(`/instance/${inst.id}`);
+    setSearchOpen(false);
+    setSearchQuery("");
+    inputRef.current?.blur();
+  }
 
   async function handleRescan() {
     try {
@@ -134,17 +200,67 @@ export default function Header() {
 
       {/* Right: Actions */}
       <div className="flex items-center gap-3">
-        {/* Search */}
+        {/* Search with dropdown */}
         <div className="relative">
           <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
           <input
+            ref={inputRef}
             type="text"
-            placeholder="Search..."
-            className="h-8 w-56 rounded-lg border border-border-secondary bg-surface-tertiary pl-9 pr-12 text-sm text-text-secondary placeholder-text-muted outline-none transition-colors focus:border-accent-gold focus:ring-1 focus:ring-accent-gold"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              if (e.target.value) setSearchOpen(true);
+            }}
+            onFocus={() => { if (searchQuery) setSearchOpen(true); }}
+            onKeyDown={handleSearchKeyDown}
+            placeholder="Search instances..."
+            className="h-8 w-56 rounded-lg border border-border-secondary bg-surface-tertiary pl-9 pr-12 text-sm text-text-primary placeholder-text-muted outline-none transition-colors focus:border-accent-gold focus:ring-1 focus:ring-accent-gold"
           />
           <kbd className="absolute right-2 top-1/2 -translate-y-1/2 rounded border border-border-secondary bg-surface-tertiary px-1.5 py-0.5 text-[10px] font-medium text-text-muted">
             ⌘K
           </kbd>
+
+          {/* Search results dropdown */}
+          {searchOpen && filtered.length > 0 && (
+            <div
+              ref={dropdownRef}
+              className="absolute right-0 top-full mt-1 w-80 max-h-64 overflow-y-auto rounded-lg border border-border-secondary bg-surface-secondary shadow-xl z-50"
+            >
+              {filtered.map((inst, i) => (
+                <button
+                  key={inst.id}
+                  onClick={() => selectInstance(inst)}
+                  className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors ${
+                    i === selectedIndex
+                      ? "bg-accent-gold-dim text-text-primary"
+                      : "text-text-secondary hover:bg-surface-tertiary"
+                  }`}
+                >
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    {inst.activeSessions.length > 0 ? (
+                      <span className="inline-flex h-2 w-2 rounded-full bg-green-500" />
+                    ) : (
+                      <span className="inline-flex h-2 w-2 rounded-full bg-text-muted" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium">{inst.name}</div>
+                    <div className="truncate text-xs text-text-muted">{inst.projectPath}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* No results */}
+          {searchOpen && searchQuery.trim() && filtered.length === 0 && (
+            <div
+              ref={dropdownRef}
+              className="absolute right-0 top-full mt-1 w-80 rounded-lg border border-border-secondary bg-surface-secondary shadow-xl z-50 p-3"
+            >
+              <p className="text-sm text-text-muted text-center">No instances found</p>
+            </div>
+          )}
         </div>
 
         {/* Theme toggle */}
