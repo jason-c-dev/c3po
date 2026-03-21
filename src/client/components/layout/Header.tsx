@@ -179,7 +179,7 @@ export default function Header() {
   const breadcrumb = buildBreadcrumb(location.pathname);
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border-primary bg-surface-secondary/50 px-6 backdrop-blur-sm">
+    <header className="relative z-50 flex h-14 shrink-0 items-center justify-between border-b border-border-primary bg-surface-secondary/50 px-6 backdrop-blur-sm">
       {/* Left: Breadcrumb */}
       <div className="flex items-center gap-2 text-sm">
         {breadcrumb.map((crumb, i) => (
