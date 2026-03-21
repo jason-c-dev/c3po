@@ -86,6 +86,11 @@ export async function discoverFromHomeIndex(): Promise<HomeIndexEntry[]> {
       continue;
     }
 
+    // Skip recursive references (Claude launched from inside ~/.claude/projects/)
+    if (dirName.includes('-claude-projects-')) {
+      continue;
+    }
+
     let projectPath: string | null = null;
     let sessions: SessionIndexEntry[] = [];
 

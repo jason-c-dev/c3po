@@ -185,9 +185,9 @@ export default function MarkdownEditor({ content, onChange, onSave, saving }: Ma
       >
         {/* Editor pane */}
         {(viewMode === 'edit' || viewMode === 'split') && (
-          <div className="rounded-lg overflow-hidden border border-border-secondary">
+          <div className="rounded-lg overflow-hidden border border-border-secondary min-h-[500px]">
             <Editor
-              height="500px"
+              height="100%"
               language="markdown"
               theme={resolvedTheme === 'dark' ? 'vs-dark' : 'light'}
               value={content}

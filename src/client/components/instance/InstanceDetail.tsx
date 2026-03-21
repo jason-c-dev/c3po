@@ -13,6 +13,8 @@ import {
   updateClaudeMd,
 } from "../../api/client";
 import MarkdownEditor from "../editors/MarkdownEditor";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useTheme } from "../../contexts/ThemeContext";
 
 // ---------------------------------------------------------------------------
@@ -426,9 +428,9 @@ function ExpandableCard({
       </div>
       {expanded && content && (
         <div className="border-t border-border-primary bg-surface-primary p-4">
-          <pre className="whitespace-pre-wrap text-sm text-text-secondary font-mono leading-relaxed overflow-x-auto">
-            {content}
-          </pre>
+          <div className="markdown-preview prose prose-sm max-w-none">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+          </div>
         </div>
       )}
     </div>
@@ -1311,7 +1313,9 @@ function ClaudeMdTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefr
         />
       ) : (
         <div className="rounded-xl border border-border-primary bg-surface-secondary p-5">
-          {renderMarkdown(instance.claudeMd!)}
+          <div className="markdown-preview prose prose-sm max-w-none">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{instance.claudeMd!}</ReactMarkdown>
+          </div>
         </div>
       )}
     </div>
@@ -1430,7 +1434,9 @@ function MemoryTab({ instance, onRefresh }: { instance: ClaudeInstance; onRefres
         />
       ) : (
         <div className="rounded-xl border border-border-primary bg-surface-secondary p-5">
-          {renderMarkdown(instance.memory!)}
+          <div className="markdown-preview prose prose-sm max-w-none">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{instance.memory!}</ReactMarkdown>
+          </div>
         </div>
       )}
     </div>

@@ -161,7 +161,7 @@ export default function GlobalStats() {
   const axisStroke = isDark ? "#6a6862" : "#8a8580";
   const tooltipBg = isDark ? "#1a1a1f" : "#faf8f5";
   const tooltipBorder = isDark ? "#3a3a42" : "#d4cfc4";
-  const tooltipText = isDark ? "#e8e6e3" : "#1a1815";
+  const tooltipText = isDark ? "#ffffff" : "#1a1815";
 
   if (error) {
     return (
@@ -277,12 +277,16 @@ export default function GlobalStats() {
                   />
                   <YAxis stroke={axisStroke} fontSize={11} />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: tooltipBg,
-                      border: `1px solid ${tooltipBorder}`,
-                      borderRadius: "8px",
-                      color: tooltipText,
-                      fontSize: 12,
+                    content={({ active, payload, label }) => {
+                      if (!active || !payload?.length) return null;
+                      const d = new Date(label);
+                      const dateStr = `${d.getMonth() + 1}/${d.getDate()}`;
+                      return (
+                        <div style={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: 8, padding: '8px 12px', fontSize: 12, color: tooltipText }}>
+                          <div style={{ marginBottom: 4 }}>{dateStr}</div>
+                          <div>{payload[0].value} messages</div>
+                        </div>
+                      );
                     }}
                   />
                   <Area
@@ -330,20 +334,20 @@ export default function GlobalStats() {
                       ))}
                     </Pie>
                     <Tooltip
-                      contentStyle={{
-                        backgroundColor: tooltipBg,
-                        border: `1px solid ${tooltipBorder}`,
-                        borderRadius: "8px",
-                        color: tooltipText,
-                        fontSize: 12,
-                      }}
-                      formatter={(value: number, name: string) => {
-                        const formatted = value >= 1_000_000
-                          ? `${(value / 1_000_000).toFixed(1)}M tokens`
-                          : value >= 1_000
-                            ? `${(value / 1_000).toFixed(1)}K tokens`
-                            : `${value} tokens`;
-                        return [formatted, name];
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null;
+                        const { name, value } = payload[0];
+                        const v = value as number;
+                        const formatted = v >= 1_000_000
+                          ? `${(v / 1_000_000).toFixed(1)}M tokens`
+                          : v >= 1_000
+                            ? `${(v / 1_000).toFixed(1)}K tokens`
+                            : `${v} tokens`;
+                        return (
+                          <div style={{ backgroundColor: tooltipBg, border: `1px solid ${tooltipBorder}`, borderRadius: 8, padding: '8px 12px', fontSize: 12, color: tooltipText }}>
+                            {name} : {formatted}
+                          </div>
+                        );
                       }}
                     />
                     <Legend

@@ -280,8 +280,48 @@ export async function parseMcpConfig(
         }
       }
     }
+
+    // claude.ai OAuth-based MCP servers (Gmail, Google Calendar, etc.)
+    if (Array.isArray(config.claudeAiMcpEverConnected)) {
+      for (const name of config.claudeAiMcpEverConnected) {
+        if (typeof name === 'string' && !seen.has(name)) {
+          seen.add(name);
+          servers.push({
+            name,
+            type: 'claude.ai',
+            command: '',
+            args: [],
+          });
+        }
+      }
+    }
   } catch {
     // No ~/.claude.json
+  }
+
+  // 4. Built-in plugin MCP servers from ~/.claude/plugins/installed_plugins.json
+  try {
+    const pluginsPath = join(homedir(), '.claude', 'plugins', 'installed_plugins.json');
+    const raw = await readFile(pluginsPath, 'utf-8');
+    const parsed = JSON.parse(raw);
+    if (parsed.plugins && typeof parsed.plugins === 'object') {
+      for (const [pluginId, installs] of Object.entries<any>(parsed.plugins)) {
+        // pluginId format: "context-mode@context-mode" -> extract display name
+        const displayName = `plugin:${pluginId.split('@')[0]}`;
+        if (!seen.has(displayName)) {
+          seen.add(displayName);
+          const install = Array.isArray(installs) ? installs[0] : null;
+          servers.push({
+            name: displayName,
+            type: 'plugin',
+            command: install?.installPath ?? '',
+            args: [],
+          });
+        }
+      }
+    }
+  } catch {
+    // No installed_plugins.json
   }
 
   return servers;
